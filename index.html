@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kernal Blaster — PopMash</title>
+<meta name="description" content="Blast the falling kernels before they hit the pan! A PopMash game.">
+<meta name="theme-color" content="#1a0b2e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍿</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#120726;color:#fff7e6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+header{width:min(520px,100%);padding:10px 14px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.35rem}h1 span{color:#ffb703}
+.hud{display:flex;gap:12px;font-weight:700;font-size:.95rem;white-space:nowrap}.hud b{color:#ffb703}
+#wrap{position:relative;width:min(520px,100vw);flex:1;max-height:calc(100dvh - 110px)}
+canvas{width:100%;height:100%;display:block;background:linear-gradient(#1a0b2e,#2d1152 60%,#3b1666);touch-action:none;cursor:crosshair}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(10,4,24,.72)}
+#overlay h2{font-size:2rem}#overlay p{max-width:340px;line-height:1.45;color:#ffe9bd}
+button{background:#ffb703;color:#2a1500;border:0;border-radius:999px;padding:13px 30px;font-size:1.05rem;font-weight:800;cursor:pointer}button:active{transform:scale(.97)}
+footer{padding:8px;font-size:.8rem;color:#cbb8e8;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>🍿 Kernal <span>Blaster</span></h1><div class="hud"><span>Score <b id="score">0</b></span><span>❤️ <b id="lives">3</b></span><span>Lv <b id="level">1</b></span></div></header>
+<div id="wrap"><canvas id="game"></canvas>
+<div id="overlay"><h2 id="otitle">💥 Kernal Blaster</h2><p id="otext">Kernels are raining down! Move the blaster and shoot each kernel to pop it before it hits the pan. Golden kernels are worth 50. Miss three and it is over.</p><button id="start">▶ Start blasting</button><p id="best"></p></div></div>
+<footer>Move: mouse / touch / arrow keys · Shoot: click / tap / space · A PopMash game</footer>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d');
+let W,H,playing=false,score=0,lives=3,level=1,spawnT=0,shotT=0,last=0,keys={};
+let player,kernels=[],shots=[],parts=[],stars=[];
+const $=id=>document.getElementById(id);
+function resize(){const r=c.parentElement.getBoundingClientRect();W=c.width=r.width*devicePixelRatio;H=c.height=r.height*devicePixelRatio;stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+0.5}));if(player)player.y=H-46*devicePixelRatio;}
+addEventListener('resize',resize);
+function reset(){score=0;lives=3;level=1;kernels=[];shots=[];parts=[];spawnT=0;player={x:W/2,y:H-46*devicePixelRatio};hud();}
+function hud(){$('score').textContent=score;$('lives').textContent=lives;$('level').textContent=level;}
+function spawn(){const gold=Math.random()<0.12;kernels.push({x:24+Math.random()*(W-48),y:-30,r:(gold?15:18+Math.random()*8)*devicePixelRatio,v:(70+Math.random()*60+level*16)*devicePixelRatio,gold,rot:Math.random()*6.28,vr:(Math.random()-.5)*2});}
+function shoot(){if(!playing||shotT>0)return;shotT=0.16;shots.push({x:player.x,y:player.y-26*devicePixelRatio});}
+function boom(k){for(let i=0;i<16;i++){const a=Math.random()*6.28,s=(40+Math.random()*160)*devicePixelRatio;parts.push({x:k.x,y:k.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:0.6,gold:k.gold});}}
+function end(){playing=false;const best=Math.max(score,+localStorage.kbBest||0);localStorage.kbBest=best;$('otitle').textContent='🍿 Game over!';$('otext').textContent='You scored '+score+' points and reached level '+level+'.';$('best').textContent='Best: '+best;$('start').textContent='↻ Play again';$('overlay').classList.remove('hidden');}
+function update(dt){spawnT-=dt;shotT-=dt;const gap=Math.max(0.32,0.95-level*0.07);if(spawnT<=0){spawn();spawnT=gap;}
+const sp=430*devicePixelRatio;if(keys.ArrowLeft)player.x-=sp*dt;if(keys.ArrowRight)player.x+=sp*dt;player.x=Math.max(24,Math.min(W-24,player.x));
+shots=shots.filter(s=>(s.y-=620*devicePixelRatio*dt)>-20);
+for(const k of kernels){k.y+=k.v*dt;k.rot+=k.vr*dt;}
+for(const s of shots)for(const k of kernels){if(!k.dead&&Math.hypot(s.x-k.x,s.y-k.y)<k.r+6){k.dead=true;s.y=-99;score+=k.gold?50:10;boom(k);if(score>=level*300)level++;hud();}}
+for(const k of kernels){if(!k.dead&&k.y>H-34*devicePixelRatio){k.dead=true;lives--;boom(k);hud();if(lives<=0)end();}}
+kernels=kernels.filter(k=>!k.dead);
+parts=parts.filter(p=>(p.t-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*devicePixelRatio*dt;}}
+function draw(){x.clearRect(0,0,W,H);x.fillStyle='#fff';for(const s of stars){x.globalAlpha=.5;x.fillRect(s.x,s.y,s.s,s.s);}x.globalAlpha=1;
+x.fillStyle='#15151f';x.fillRect(0,H-30*devicePixelRatio,W,30*devicePixelRatio);x.fillStyle='#ff6b35';x.fillRect(0,H-30*devicePixelRatio,W,3*devicePixelRatio);
+for(const k of kernels){x.save();x.translate(k.x,k.y);x.rotate(k.rot);x.font=(k.r*2)+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(k.gold?'⭐':'🌽',0,0);x.restore();}
+x.fillStyle='#ffe45e';for(const s of shots){x.beginPath();x.ellipse(s.x,s.y,3*devicePixelRatio,9*devicePixelRatio,0,0,6.29);x.fill();}
+x.font=(15*devicePixelRatio)+'px serif';x.textAlign='center';for(const p of parts)x.fillText(p.gold?'✨':'🍿',p.x,p.y);
+if(player){x.save();x.translate(player.x,player.y);const d=devicePixelRatio;x.fillStyle='#e63946';x.beginPath();x.moveTo(0,-30*d);x.lineTo(10*d,-6*d);x.lineTo(26*d,12*d);x.lineTo(-26*d,12*d);x.lineTo(-10*d,-6*d);x.closePath();x.fill();x.fillStyle='#ffb703';x.beginPath();x.arc(0,0,9*d,0,6.29);x.fill();x.font=(15*d)+'px serif';x.textBaseline='middle';x.fillText('🍿',0,1*d);x.restore();}}
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(playing)update(dt);draw();requestAnimationFrame(loop);}
+function move(e){const r=c.getBoundingClientRect();if(player)player.x=(e.clientX-r.left)*devicePixelRatio;}
+c.addEventListener('pointermove',move);
+c.addEventListener('pointerdown',e=>{move(e);shoot();});
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();shoot();}});
+addEventListener('keyup',e=>keys[e.key]=false);
+$('start').onclick=()=>{$('overlay').classList.add('hidden');reset();playing=true;};
+if(localStorage.kbBest)$('best').textContent='Best: '+localStorage.kbBest;
+resize();reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
