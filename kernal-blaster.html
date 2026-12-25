@@ -80,7 +80,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <header><img id="gameLogo" src="logo.svg" width="512" height="512" decoding="async" alt="PopMash Kernal Blaster logo — popcorn spaceship blasting popcorn aliens"><h1>🍿 KERNAL BLASTER 👽</h1><div class="tag">Popcorn aliens. Butter blaster. Don't get captured!</div></header>
 
 <section id="home" class="card center">
-<p class="muted">The popcorn aliens swoop in and line up — then dive at your ship! Blast them with your 🧈 butter blaster. Watch the big 👽 Boss Moth: its tractor beam can capture your ship. Shoot it down mid-dive to rescue your ship and add it as another shooter — up to <b>triple</b> ships! Every 10th stage a 👑 Mega Boss arrives with more health each time.</p>
+<p class="muted">The popcorn aliens swoop in and line up — then dive at your ship! Blast them with your 🧈 butter blaster. Watch the big 👽 Boss Moth: its tractor beam can capture your ship. Shoot it down mid-dive to rescue your ship and add it as another shooter — rescue a captured dual pair for <b>triple</b> ships! Every 10th stage a 👑 Mega Boss arrives with more health each time.</p>
 <div class="legend" aria-label="Enemy legend">
 <span class="li">🐝 Bee Kernal · 50 / dive 100</span>
 <span class="li">🦋 Butter Moth · 80 / dive 160</span>
@@ -110,8 +110,8 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <ul style="margin:10px 0 0 18px;padding:0;line-height:1.55">
 <li>👆 Drag on the board to move — your ship fires while you touch. Or hold ◀ ▶ and 🧈 FIRE. ⌨️ Arrows / A D move, Space fires, P pauses.</li>
 <li>Aliens are worth double while diving. Boss Moths take 2 hits — blue first, then red.</li>
-<li>👽 Tractor beam: it grabs your ship — or both ships if you fly dual — and they ride beside the boss. Shoot that boss while it dives to rescue them: single rescue = dual ships, dual rescue = <b>triple ships</b>! Getting captured costs a heart.</li>
-<li>🧈 Butter power-up drops: ⚡ rapid fire · 🛡️ shield · ❤️ extra heart · 🚀 extra ship (up to 3) · 💣 butter bomb. Boss Moths always drop one!</li>
+<li>👽 Tractor beam: it grabs your ship — or both ships if you fly dual — and they ride beside the boss. Shoot that boss while it dives to rescue them: single rescue = dual ships. <b>Triple ships only unlock by rescuing a captured dual pair</b> — drops can't make triple. Getting captured costs a heart.</li>
+<li>🧈 Butter power-up drops: ⚡ rapid fire · 🛡️ shield · ❤️ extra heart · 🚀 extra ship (up to dual) · 💣 butter bomb. Boss Moths always drop one!</li>
 <li>👑 Every 10th stage is a Mega Boss stage — one huge alien with a health bar (more health every time), swoops and escort kernals. Beat it for a big score and double drops!</li>
 <li>Every 4th stage is a ⭐ Challenging Stage — aliens just swoop through. Hit them all for a big bonus!</li>
 <li>Every stage is faster than the last — quicker dives, quicker shots. How far can you get?</li>
@@ -158,12 +158,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.2</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.3</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.2';
+var APP_VERSION='v1.1.3';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -513,8 +513,8 @@ function update(dt){
    if(d.kind==='rapid'){p.rapid=12;setStatus('⚡ RAPID FIRE! 12 seconds!')}
    if(d.kind==='shield'){p.shield=true;setStatus('🛡️ Shield up!')}
    if(d.kind==='heart'){G.lives++;setStatus('❤️ Extra heart!')}
-   if(d.kind==='ship'){if(p.ships<3){p.ships++;setStatus('🚀'.repeat(p.ships)+' EXTRA SHIP! Now flying '+p.ships+'!')}
-    else{addScore(500,p.x,p.y-40);setStatus('🚀🚀🚀 Already triple — +500!')}}
+   if(d.kind==='ship'){if(p.ships<2){p.ships++;setStatus('🚀🚀 EXTRA SHIP! Now flying dual!')}
+    else{addScore(500,p.x,p.y-40);setStatus(p.ships>=3?'🚀🚀🚀 Already triple — +500!':'🚀🚀 Dual max from drops — +500! Triple = rescue a captured dual pair!')}}
    if(d.kind==='bomb'){G.bombing=true;var bombed=0;
     G.enemies.slice().forEach(function(en){if(en.type==='mega'){en.hp-=5;bombed++;
       if(en.hp<=0)killEnemy(en,true)}
@@ -598,7 +598,7 @@ function drawEnemy(e){
   ctx.beginPath();ctx.roundRect(-gw/2,gy,gw,gh,3);ctx.fill();ctx.stroke();
   ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(0,gy+gh+3,e.type==='mega'?5:3.4,0,6.29);ctx.fill()}
  ctx.restore();
- if(e.hasCaptured){drawShip(e.x+34,e.y+6,0.62,prefs.color,true);if(e.capturedShips>1)drawShip(e.x-34,e.y+6,0.62,prefs.color,true)}
+ if(e.hasCaptured){var pu=1+Math.sin(Date.now()/180)*0.08;ctx.save();ctx.strokeStyle='#3dff8e';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.ellipse(e.x,e.y+4,(e.capturedShips>1?58:46)*pu,34*pu,0,0,6.29);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#3dff8e';ctx.font='900 11px system-ui';ctx.textAlign='center';ctx.fillText(e.capturedShips>1?'🚀🚀 RESCUE = TRIPLE!':'🚀 RESCUE!',e.x,e.y-38);ctx.restore();drawShip(e.x+34,e.y+6,0.62,prefs.color,true);if(e.capturedShips>1)drawShip(e.x-34,e.y+6,0.62,prefs.color,true)}
  if(e.type==='mega'){var bw=170,bx=Math.max(8,Math.min(W-bw-8,e.x-bw/2)),by=e.y+58;
   ctx.fillStyle='rgba(0,0,0,.65)';ctx.beginPath();ctx.roundRect(bx,by,bw,18,9);ctx.fill();
   ctx.fillStyle=e.hp<=e.maxHp/3?'#ff2d55':'#ff2d96';
@@ -1169,7 +1169,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.1.2 -->
+<!-- PopMash Support & Suggest popup v1.1.3 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1197,7 +1197,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.1.2', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.1.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1336,7 +1336,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — the screen locks, countdown, then go.", "Lock screen button for stable gameplay. Double-tap to unlock."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship, or both if you fly dual. Shoot that boss mid-dive to rescue them — dual rescue makes triple ships!", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship, or a butter bomb."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Exit saves your run.", "Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — the screen locks, countdown, then go.", "Lock screen button for stable gameplay. Double-tap to unlock."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship, or both if you fly dual. Shoot that boss mid-dive to rescue them. Triple ships only unlock by rescuing a captured dual pair — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Exit saves your run.", "Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
