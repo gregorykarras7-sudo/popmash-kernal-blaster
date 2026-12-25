@@ -158,12 +158,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.1</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.2</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.1';
+var APP_VERSION='v1.1.2';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -1079,7 +1079,7 @@ function refresh(){publish(false);var list=wrap.querySelector("#pmlb-list");list
  readBoard(function(rows){if(!rows.length){list.innerHTML="No community scores yet — be the first! Opt in above, win a game, then Refresh.";return}
   list.innerHTML=rows.map(function(r,i){var me=r.deviceId===S.deviceId;
    return '<div style="display:flex;justify-content:space-between;padding:7px 9px;border-radius:9px;'+(me?"background:#3a2d7a;font-weight:800":"")+'">'+
-   "<span>"+(i+1)+". "+r.name.replace(/</g,"&lt;")+(i===0?" 👑":" 🏆")+(me?" (you)":"")+"</span><span>"+r.wins+" wins · "+r.points+" pts"+(r.best?" · 🏅 "+(+r.best).toLocaleString():"")+"</span></div>"}).join("")})}
+   "<span>"+(i+1)+". "+(i===0?"🥇 ":i===1?"🥈 ":i===2?"🥉 ":"🏆 ")+r.name.replace(/</g,"&lt;")+(i===0?" 👑":"")+(me?" (you)":"")+"</span><span>"+r.wins+" wins · "+r.points+" pts"+(r.best?" · 🏅 "+(+r.best).toLocaleString():"")+"</span></div>"}).join("")})}
 /* Win prompt (Gregory Dec 25, 2026): after a win, ask before saving to the
    leaderboard — even if already opted in. Yes -> username (prefilled) ->
    opt in + record/publish once. No -> that win is never recorded/published.
@@ -1169,7 +1169,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.1.1 -->
+<!-- PopMash Support & Suggest popup v1.1.2 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1197,7 +1197,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.1.1', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.1.2', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
