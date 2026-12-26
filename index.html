@@ -94,12 +94,14 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <span class="li">👽 Boss Moth · 150 / dive 400 · 2 hits</span>
 <span class="li">🔫 Hard &amp; Endless: moths/bosses shoot back</span>
 <span class="li">⭐ Every 4th: Challenging · perfect +10,000</span>
-<span class="li">👑 Every 10th: Mega Boss · double drops</span></details><details><summary>🧈 BUTTER POWER-UPS</summary><span class="li">⚡ Rapid fire · 12s</span>
+<span class="li">👑 Every 10th: Mega Boss · double drops</span></details><details><summary>🧈 BUTTER POWER-UPS</summary><span class="li">⚡ Rapid fire · faster shots · 12s</span>
+<span class="li">🧈 Drops: fewer on Medium, fewest on Hard</span>
 <span class="li">🛡️ Shield · blocks 1 hit</span>
 <span class="li">❤️ Extra heart</span>
 <span class="li">🚀 Extra ship · drops max at dual 🚀🚀</span>
 <span class="li">💣 Butter bomb · blasts the board</span>
-<span class="li">❤️ Extra heart every 20,000 points</span></details><details><summary>🚀 RESCUE RULE</summary><span class="li">👽 Tractor beam captures single / dual / triple</span>
+<span class="li">❤️ Extra heart every 20,000 points</span>
+<span class="li">❤️ Reserve max: Easy 6 · Medium 4 · Hard 2</span></details><details><summary>🚀 RESCUE RULE</summary><span class="li">👽 Tractor beam captures single / dual / triple</span>
 <span class="li">🎯 Shoot abductor <b>mid-dive</b> — ship spins down &amp; attaches</span>
 <span class="li">🚀🚀 Rescue = TRIPLE · 🚀🚀🚀 rescue = QUAD</span>
 <span class="li">⚠️ Triple/quad: dive rescue only</span></details><details><summary>♾️ MODES</summary><span class="li">😌 50k · 🚀 100k · 🔥 150k 🏆</span>
@@ -133,11 +135,11 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <li>👆 Drag on the board to move — your ship fires while you touch. Or hold ◀ ▶ and 🧈 FIRE. ⌨️ Arrows / A D move, Space fires, P pauses. Double-tap board pauses; double-tap again resumes. Screen stays awake while playing.</li>
 <li>Aliens are worth double while diving. Boss Moths take 2 hits — blue first, then red.</li>
 <li>👽 Tractor beam: it grabs your ship(s) — single, dual pair, or triple trio — and they ride beside the boss. Shoot that abductor down <b>while it is diving</b> and the rescued ship(s) spin down and attach to your ship: single rescue = dual, dual pair = <b>triple</b>, triple trio = <b>quad</b> (max). <b>Triple/quad only unlock this way</b> — drops can't make them, and shooting the abductor when it isn't diving loses the captured ship(s). Getting captured costs a heart.</li>
-<li>🧈 Butter power-up drops: ⚡ rapid fire · 🛡️ shield · ❤️ extra heart · 🚀 extra ship (up to dual) · 💣 butter bomb. Boss Moths always drop one!</li>
+<li>🧈 Butter power-up drops: ⚡ rapid fire · 🛡️ shield · ❤️ extra heart · 🚀 extra ship (up to dual) · 💣 butter bomb. Fewer drops on Medium, even fewer on Hard. Extra-life reserve max: Easy 6, Medium 4, Hard 2.</li>
 <li>👑 Every 10th stage is a Mega Boss stage — one huge alien with a health bar (more health every time), swoops and escort kernals. Beat it for a big score and double drops!</li>
 <li>Every 4th stage is a ⭐ Challenging Stage — aliens just swoop through. Hit them all for a big bonus!</li>
 <li>Every stage is faster than the last — quicker dives, quicker shots. How far can you get?</li>
-<li>Extra ❤️ every 20,000 points. Exit saves your run — Resume picks it back up.</li>
+<li>Extra ❤️ every 20,000 points, up to the reserve max (Easy 6, Medium 4, Hard 2). Exit saves your run — Resume picks it back up.</li>
 <li>♾️ <b>Endless</b> unlocks after you beat Easy, Medium <b>and</b> Hard (🏆 under each). No win target — waves keep getting faster and tougher, chase the highest score for the leaderboard!</li>
 </ul>
 </div>
@@ -181,16 +183,18 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.3</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.4</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.3';
+var APP_VERSION='v1.2.4';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
-var DIFFS={easy:{lives:5,target:50000,aliens:32,fire:0.55,dive:2.6,speed:0.85,label:'Easy'},medium:{lives:3,target:100000,aliens:36,fire:0.9,dive:1.9,speed:1,label:'Medium'},hard:{lives:1,target:150000,aliens:42,fire:1.3,dive:1.35,speed:1.2,label:'Hard'},endless:{lives:3,target:0,aliens:42,fire:1.35,dive:1.25,speed:1.15,label:'Endless'}};
+var DIFFS={easy:{lives:5,reserveMax:6,drop:0.14,bossDrop:1,target:50000,aliens:32,fire:0.55,dive:2.6,speed:0.85,label:'Easy'},medium:{lives:3,reserveMax:4,drop:0.09,bossDrop:0.7,target:100000,aliens:36,fire:0.9,dive:1.9,speed:1,label:'Medium'},hard:{lives:1,reserveMax:2,drop:0.05,bossDrop:0.45,target:150000,aliens:42,fire:1.3,dive:1.35,speed:1.2,label:'Hard'},endless:{lives:3,reserveMax:2,drop:0.05,bossDrop:0.45,target:0,aliens:42,fire:1.35,dive:1.25,speed:1.15,label:'Endless'}};
+function reserveMax(){return (DIFFS[prefs.diff]||DIFFS.medium).reserveMax}
+function canAddLife(){return G&&G.lives-1<reserveMax()}
 var TYPES={bee:{score:50,diveScore:100,hp:1,r:15},moth:{score:80,diveScore:160,hp:1,r:16},boss:{score:150,diveScore:400,hp:2,r:19},mega:{score:5000,diveScore:5000,hp:30,r:44}};
 function formationSlots(diff){var s=[];var i;diff=diff||'easy';
  if(diff==='easy'){
@@ -245,7 +249,7 @@ function sfx(kind){try{
 }catch(e){}}
 function newGame(resume){
  var d=DIFFS[prefs.diff];
- G={score:resume?resume.score:0,lives:resume?Math.max(1,resume.lives):d.lives,stage:resume?resume.stage:1,
+ G={score:resume?resume.score:0,lives:resume?Math.min(d.reserveMax+1,Math.max(1,resume.lives)):d.lives,stage:resume?resume.stage:1,
   enemies:[],bullets:[],ebullets:[],parts:[],drops:[],floats:[],rescues:[],
   player:{x:W/2,y:H-56,alive:true,invuln:0,ships:1,shield:false,rapid:0,fireCd:0,captured:false},
   capturedBy:null,diveTimer:2.2,beamTimer:9,escortTimer:5,spawnQueue:[],spawnTimer:0,shots:0,hits:0,
@@ -313,7 +317,7 @@ function burst(x,y,color,n){for(var i=0;i<(n||16);i++){var a=Math.random()*6.28,
 function floatText(x,y,text,color){G.floats.push({x:x,y:y,text:text,color:color||'#ffd23c',life:1})}
 function addScore(n,x,y){G.score+=n;floatText(x,y,'+'+n);
  var ex=extraLifeAt(G.score);
- if(ex>G.extraGiven){G.extraGiven=ex;G.lives++;setStatus('❤️ Extra heart! 20,000 points!');sfx('power')}
+ if(ex>G.extraGiven){G.extraGiven=ex;if(canAddLife()){G.lives++;setStatus('❤️ Extra heart! 20,000 points!')}else setStatus('❤️ Reserve full ('+reserveMax()+' max)!');sfx('power')}
  if(G.score>best){best=G.score;try{localStorage.setItem('popmash_blaster_best',best)}catch(e){}}
  if(isEndless(prefs.diff)&&G.score>endlessBest){endlessBest=G.score;try{localStorage.setItem('popmash_blaster_endless_best',endlessBest)}catch(e){}}
  syncHud();
@@ -346,8 +350,8 @@ function killEnemy(e,byBullet){
  if(byBullet&&!isChallenge(G.stage)&&!G.bombing){
   if(e.type==='mega'){spawnDrop(e.x-26,e.y,'heart');spawnDrop(e.x+26,e.y);
    setStatus('👑 MEGA BOSS DOWN! Clear the escorts!');sfx('boom')}
-  else if(e.type==='boss')spawnDrop(e.x,e.y);
-  else if(Math.random()<0.14)spawnDrop(e.x,e.y);
+  else if(e.type==='boss'){if(Math.random()<(DIFFS[prefs.diff]||DIFFS.medium).bossDrop)spawnDrop(e.x,e.y)}
+  else if(Math.random()<(DIFFS[prefs.diff]||DIFFS.medium).drop)spawnDrop(e.x,e.y);
  }
  e.dead=true;syncHud();
 }
@@ -442,7 +446,7 @@ function update(dt){
   if(touch.dragX!==null)p.x+=(touch.dragX-p.x)*Math.min(1,dt*18);
   var halfW=p.ships>=4?72:p.ships===3?54:p.ships===2?38:24;p.x=Math.max(halfW,Math.min(W-halfW,p.x));
   p.fireCd-=dt;
-  if((keys.fire||touch.fire||touch.dragX!==null)&&p.fireCd<=0){fire();p.fireCd=p.rapid>0?0.13:0.24}
+  if((keys.fire||touch.fire||touch.dragX!==null)&&p.fireCd<=0){fire();p.fireCd=p.rapid>0?0.10:0.24}
   if(p.invuln>0)p.invuln-=dt;
   if(p.rapid>0){p.rapid-=dt;if(p.rapid<=0)syncHud()}
  }else if(p.respawn>0){p.respawn-=dt;if(p.respawn<=0){p.alive=true;p.invuln=2;p.x=W/2}}
@@ -550,7 +554,7 @@ function update(dt){
   if(p.alive&&Math.abs(d.x-p.x)<(p.ships>=4?68:p.ships===3?52:p.ships===2?38:28)&&Math.abs(d.y-p.y)<28){
    if(d.kind==='rapid'){p.rapid=12;setStatus('⚡ RAPID FIRE! 12 seconds!')}
    if(d.kind==='shield'){p.shield=true;setStatus('🛡️ Shield up!')}
-   if(d.kind==='heart'){G.lives++;setStatus('❤️ Extra heart!')}
+   if(d.kind==='heart'){if(canAddLife()){G.lives++;setStatus('❤️ Extra heart!')}else{addScore(500,p.x,p.y-40);setStatus('❤️ Reserve full ('+reserveMax()+' max) — +500!')}}
    if(d.kind==='ship'){if(p.ships<2){p.ships++;setStatus('🚀🚀 EXTRA SHIP! Now flying dual!')}
     else{addScore(500,p.x,p.y-40);setStatus(p.ships>=4?'🚀🚀🚀🚀 Already quad — +500!':p.ships===3?'🚀🚀🚀 Already triple — +500! Quad = rescue a captured triple trio mid-dive!':'🚀🚀 Dual max from drops — +500! Triple/quad = rescue captured ships mid-dive!')}}
    if(d.kind==='bomb'){G.bombing=true;var bombed=0;
@@ -1254,7 +1258,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.2.3 -->
+<!-- PopMash Support & Suggest popup v1.2.4 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1282,7 +1286,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.2.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.2.4', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1421,7 +1425,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — screen stays awake, countdown, then go.", "Screen lock is off by default. Lock button stops page moving; double-tap it to unlock. Double-tap board to pause/resume."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Exit saves your run.", "Endless mode unlocks after beating Easy, Medium and Hard. Waves keep scaling — chase the highest score!","Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — screen stays awake, countdown, then go.", "Screen lock is off by default. Lock button stops page moving; double-tap it to unlock. Double-tap board to pause/resume."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb. Fewer drops on Medium, even fewer on Hard."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Reserve max Easy 6, Medium 4, Hard 2. Exit saves your run.", "Endless mode unlocks after beating Easy, Medium and Hard. Waves keep scaling — chase the highest score!","Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
