@@ -4,6 +4,7 @@ Arcade space shooter: popcorn aliens swoop into formation, dive at your ship, an
 
 - Play: https://kernalblaster.pages.dev/
 - Hub: https://popmash.pages.dev/
+- v1.3.3 — 👽 **More abductions on Medium/Hard/Endless**: tractor-beam attempts come sooner and more often (Medium first 6–10s then every 8–13s, Hard 5–8s then 6.5–10.5s, Endless 4.5–7.5s then 5.5–9s and quicker as waves climb; Easy unchanged 8–14s then 11–19s). If no Boss Moth is ready when the timer fires it retries in 2s instead of wasting the attempt.
 - v1.0.0 — formation waves (32 aliens), diving attacks, tractor-beam capture/rescue dual ship, butter power-up drops (rapid/shield/heart/dual), Challenging Stage every 4th stage, extra heart every 20,000, Easy/Medium/Hard, ship colours, drag + buttons + keyboard, pause/resume save, size slider + screen lock, music/sound, welcome slides + narrate, community leaderboard, support/suggest, donate.
 - v1.0.2 — big gold stage badge on the board + faster every stage (+15%/stage, quicker dives/shots).
 - v1.0.3 — rescue captured ships up to triple (3 shooters); tractor beam grabs one ship at a time; power-up drops expanded (rapid/shield/heart/extra ship/butter bomb, Boss Moth guaranteed drop); 👑 Mega Boss every 10 stages with growing health (30/50/70…), health bar, swoops, escorts, double drops.
