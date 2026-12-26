@@ -107,6 +107,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <span class="li">⚠️ Triple/quad: dive rescue only</span></details><details><summary>♾️ MODES</summary><span class="li">😌 50k · 🚀 100k · 🔥 150k 🏆</span>
 <span class="li">🔒 Endless: beat Easy+Medium+Hard</span></details><details><summary>🎮 CONTROLS</summary><span class="li">👆 Drag board to move + fire</span>
 <span class="li">◀ ▶ + 🧈 FIRE together</span>
+<span class="li">🚀 Ship speed dial in Settings · 50–250%</span>
 <span class="li">⌨️ Arrows / A D move · Space fire · P pause</span>
 <span class="li">👆👆 Double-tap board = pause / resume</span>
 <span class="li">🔓 Lock OFF default · pause menu lock · double-tap top button to unlock</span></details></div></details>
@@ -125,6 +126,8 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <p class="muted" id="bestLine"></p>
 <div class="lbl">🎨 SHIP COLOUR</div>
 <div class="swatches" id="shipSwatches" role="group" aria-label="Ship colour"></div>
+<div class="lbl">⚙️ SETTINGS</div>
+<div class="sizebar"><label>🚀 Ship speed <b class="speedVal">100%</b></label><input type="range" class="speedRange" min="50" max="250" step="10" value="100" aria-label="Ship movement speed"></div>
 <div class="row" style="margin-top:10px">
 <button class="btn small gold" type="button" data-master-sound-btn aria-pressed="true">🔊 Sound: ON</button><button class="btn small ghost" type="button" data-music-btn>🎵 Music: ON</button><button class="btn small ghost" type="button" data-music-track-btn>⏭️ Switch track</button>
 <button class="btn small ghost" id="helpBtn">❓ How to play</button>
@@ -165,6 +168,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <input type="range" id="sizeRange" min="55" max="150" step="1" value="100" aria-label="Screen size">
 <button class="ctlbtn" id="sizeLock" type="button" aria-pressed="false">🔓 Lock size</button>
 </div>
+<div class="sizebar"><label>🚀 Ship speed <b class="speedVal">100%</b></label><input type="range" class="speedRange" min="50" max="250" step="10" value="100" aria-label="Ship movement speed"></div>
 <div class="ctlbar">
 <button class="ctlbtn" id="lockBtn" type="button" aria-pressed="false" aria-label="Screen lock — stop the page moving while you play">🔓 Screen lock</button>
 <button class="ctlbtn" id="pauseBtn" type="button">⏸️ Pause</button>
@@ -183,12 +187,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.0</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.1</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.0';
+var APP_VERSION='v1.3.1';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -227,7 +231,7 @@ function stageSpeed(stage,diff){if(diff==='endless')return Math.min(4.6,DIFFS.en
 function extraLifeAt(score){return Math.floor(score/20000)}
 //CORE END
 var canvas=$('board'),ctx=canvas.getContext('2d');
-var prefs={diff:'medium',color:'#00dcff',size:100,sizeLocked:false};
+var prefs={diff:'medium',color:'#00dcff',size:100,sizeLocked:false,shipSpeed:100};
 try{var sv=JSON.parse(localStorage.getItem('popmash_blaster_prefs')||'{}');for(var k in sv)prefs[k]=sv[k]}catch(e){}
 function savePrefs(){try{localStorage.setItem('popmash_blaster_prefs',JSON.stringify(prefs))}catch(e){}}
 var best=0;try{best=+localStorage.getItem('popmash_blaster_best')||0}catch(e){}
@@ -235,6 +239,7 @@ var endlessBest=0;try{endlessBest=+localStorage.getItem('popmash_blaster_endless
 var wins={easy:false,medium:false,hard:false};
 try{var swins=JSON.parse(localStorage.getItem('popmash_blaster_wins_v1')||'null');if(swins)for(var wk in wins)wins[wk]=!!swins[wk]}catch(e){}
 function saveWins(){try{localStorage.setItem('popmash_blaster_wins_v1',JSON.stringify(wins))}catch(e){}}
+prefs.shipSpeed=Math.max(50,Math.min(250,+prefs.shipSpeed||100));
 if(prefs.diff==='endless'&&!endlessUnlocked(wins))prefs.diff='medium';if(!DIFFS[prefs.diff])prefs.diff='medium';
 var SHIP_COLORS=['#00dcff','#ffd23c','#ff2d96','#3dff8e','#a06bff','#ff7a1a','#ffffff','#ff2d55'];
 var G=null,phase='home',raf=null,lastTs=0,keys={},touch={left:false,right:false,fire:false,dragX:null};
@@ -449,8 +454,8 @@ function update(dt){
   var mv=0;
   if(keys.left||touch.left)mv-=1;
   if(keys.right||touch.right)mv+=1;
-  p.x+=mv*340*dt;
-  if(touch.dragX!==null)p.x+=(touch.dragX-p.x)*Math.min(1,dt*18);
+  p.x+=mv*340*(prefs.shipSpeed/100)*dt;
+  if(touch.dragX!==null)p.x+=(touch.dragX-p.x)*Math.min(1,dt*18*(prefs.shipSpeed/100));
   var halfW=p.ships>=4?72:p.ships===3?54:p.ships===2?38:24;p.x=Math.max(halfW,Math.min(W-halfW,p.x));
   p.fireCd-=dt;
   if((keys.fire||touch.fire||touch.dragX!==null)&&p.fireCd<=0){fire();p.fireCd=p.rapid>0?0.07:0.24}
@@ -818,7 +823,8 @@ function pauseGame(){
 }
 function startRun(resume){
  if(resume&&resume.diff){prefs.diff=resume.diff;savePrefs()}
- if(prefs.diff==='endless'&&!endlessUnlocked(wins)){prefs.diff='medium';savePrefs()}
+ prefs.shipSpeed=Math.max(50,Math.min(250,+prefs.shipSpeed||100));
+if(prefs.diff==='endless'&&!endlessUnlocked(wins)){prefs.diff='medium';savePrefs()}
  newGame(resume);showGame();syncHome();
  tapToStart(function(){if(G&&!isEndless(prefs.diff)&&G.score>=winTarget(prefs.diff))queueWin()});
 }
@@ -914,6 +920,8 @@ function applySize(){$('boardWrap').style.setProperty('--boardScale',prefs.size/
  $('sizeLock').setAttribute('aria-pressed',prefs.sizeLocked?'true':'false')}
 $('sizeRange').addEventListener('input',function(){prefs.size=+$('sizeRange').value;savePrefs();applySize()});
 $('sizeLock').addEventListener('click',function(){prefs.sizeLocked=!prefs.sizeLocked;savePrefs();applySize()});
+function applySpeed(){document.querySelectorAll('.speedRange').forEach(function(r){r.value=prefs.shipSpeed});document.querySelectorAll('.speedVal').forEach(function(v){v.textContent=prefs.shipSpeed+'%'})}
+document.querySelectorAll('.speedRange').forEach(function(r){r.addEventListener('input',function(){prefs.shipSpeed=+r.value;savePrefs();applySpeed()})});applySpeed();
 var wakeLock=null,wakeWanted=false;
 function requestWake(){wakeWanted=true;if(document.hidden||wakeLock)return;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wakeLock=w;w.addEventListener&&w.addEventListener('release',function(){if(wakeLock===w)wakeLock=null;if(wakeWanted&&(phase==='playing'||phase==='counting'||screenLocked))setTimeout(requestWake,300)})}).catch(function(){})}catch(e){}}
 function releaseWake(){wakeWanted=false;if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}}
@@ -1281,7 +1289,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.3.0 -->
+<!-- PopMash Support & Suggest popup v1.3.1 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1309,7 +1317,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.3.0', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.3.1', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
