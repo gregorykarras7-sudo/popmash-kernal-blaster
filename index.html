@@ -35,7 +35,7 @@ footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}footer a{
 .pill.gold{color:var(--gold);border-color:var(--gold)}
 #boardWrap{position:relative;left:50%;transform:translateX(-50%);width:min(calc(min(480px,100%)*var(--boardScale,1)),calc(100vw - 8px));margin:10px 0}
 canvas#board{display:block;width:100%;aspect-ratio:3/4;border-radius:18px;border:2px solid var(--line);background:#05061a;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#stageBadge{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;white-space:nowrap;font-weight:900;font-size:19px;letter-spacing:.5px;color:#231400;background:linear-gradient(180deg,#ffe9a8,var(--gold));border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:7px 18px;box-shadow:0 4px 16px rgba(0,0,0,.55),0 0 18px rgba(255,210,60,.45)}
+#stageBadge{position:absolute;top:6px;left:6px;z-index:4;pointer-events:none;white-space:nowrap;font-weight:900;font-size:12px;letter-spacing:.3px;color:#231400;background:linear-gradient(180deg,rgba(255,233,168,.92),rgba(255,210,60,.92));border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:3px 9px;box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.94}
 #stageBadge.challenge{background:linear-gradient(180deg,#ffd6ec,#ff2d96);color:#fff}
 #stageBadge.boss{background:linear-gradient(180deg,#ff8fab,#c9184a);color:#fff}
 #overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,6,26,.8);border-radius:18px;text-align:center;padding:18px;z-index:5}
@@ -186,12 +186,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.0</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.1</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.0';
+var APP_VERSION='v1.2.1';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -1259,7 +1259,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.2.0 -->
+<!-- PopMash Support & Suggest popup v1.2.1 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1287,7 +1287,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.2.0', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.2.1', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
