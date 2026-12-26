@@ -72,7 +72,7 @@ canvas#board{display:block;width:100%;aspect-ratio:3/4;border-radius:18px;border
 .touchpad button:active,.touchpad button.held{background:var(--gold);color:#070818}
 #fireBtn{flex:1.3;background:linear-gradient(160deg,#ffe9a8,var(--gold));color:#070818;font-weight:900;font-size:22px}
 body.screen-locked{overscroll-behavior:none;overflow:hidden}
-body.screen-locked #lockBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:999999;width:min(92vw,340px);min-height:64px;padding:16px 20px;font-size:20px;font-weight:900;color:#231400;background:linear-gradient(180deg,#ffe9a8,#ffb703);border:4px solid #fff;border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.75),0 0 0 4px rgba(255,45,150,.85),0 0 28px rgba(255,183,3,.9);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.screen-locked #lockBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:999999;width:min(74vw,260px);min-height:48px;padding:10px 14px;font-size:16px;font-weight:900;color:#231400;background:linear-gradient(180deg,#ffe9a8,#ffb703);border:3px solid #fff;border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.75),0 0 0 4px rgba(255,45,150,.85),0 0 28px rgba(255,183,3,.9);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body.screen-locked #game{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body.screen-locked #game button{touch-action:manipulation}
 body.screen-locked #game .touchpad button{touch-action:none}
@@ -109,7 +109,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <span class="li">◀ ▶ + 🧈 FIRE together</span>
 <span class="li">⌨️ Arrows / A D move · Space fire · P pause</span>
 <span class="li">👆👆 Double-tap board = pause / resume</span>
-<span class="li">🔓 Lock OFF default · double-tap top button to unlock</span></details></div></details>
+<span class="li">🔓 Lock OFF default · pause menu lock · double-tap top button to unlock</span></details></div></details>
 <div class="lbl">DIFFICULTY</div>
 <div class="modes" role="group" aria-label="Difficulty">
 <div class="diffcol"><button class="modebtn" data-diff="easy" aria-label="Easy, 5 hearts, win at 50,000 points">😌 EASY<small>❤️❤️❤️❤️❤️</small><small>🏆 50,000</small></button><div class="beatenTrophy" data-trophy="easy" aria-hidden="true"></div></div>
@@ -153,7 +153,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <canvas id="board" width="480" height="640" aria-label="Kernal Blaster board"></canvas>
 <div id="stageBadge" role="status" aria-label="Current stage">🚀 STAGE 1</div>
 <div id="overlay" class="hidden"><div id="countNum" class="hidden">3</div><h2 id="ovTitle">Ready?</h2><p id="ovText"></p>
-<div><button class="btn gold" id="ovMain">▶ Start</button><button class="btn ghost hidden" id="ovExit">🚪 Exit to Main Menu</button></div></div>
+<div><button class="btn gold" id="ovMain">▶ Start</button><button class="btn ghost hidden" id="ovLock" type="button" aria-pressed="false">🔓 Screen lock</button><button class="btn ghost hidden" id="ovExit">🚪 Exit to Main Menu</button></div></div>
 </div>
 <div class="touchpad" aria-label="Touch controls">
 <button id="leftBtn" aria-label="Move left">◀</button>
@@ -183,12 +183,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.4</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.5</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.4';
+var APP_VERSION='v1.2.5';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -747,7 +747,7 @@ G.parts.forEach(function(q){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=160*dt;q.life-=dt});
 function showOverlay(title,html,btn,exit){
  $('overlay').classList.remove('winner');
  $('ovTitle').innerHTML=title;$('ovText').innerHTML=html;
- $('ovMain').textContent=btn;$('ovExit').classList.toggle('hidden',!exit);
+ $('ovMain').textContent=btn;$('ovMain').classList.remove('hidden');$('ovLock').classList.add('hidden');$('ovExit').classList.toggle('hidden',!exit);
  $('countNum').classList.add('hidden');$('overlay').classList.remove('hidden');
 }
 function hideOverlay(){$('overlay').classList.add('hidden')}
@@ -758,7 +758,7 @@ function tapToStart(done){
  $('countNum').classList.add('hidden');
  $('ovTitle').textContent='👆 Tap to start!';
  $('ovText').innerHTML='Drag to move · hold to fire!<br>☀️ Screen stays awake while you play';
- $('ovMain').classList.add('hidden');$('ovExit').classList.add('hidden');
+ $('ovMain').classList.add('hidden');$('ovLock').classList.add('hidden');$('ovExit').classList.add('hidden');
  ov.classList.remove('hidden');setStatus('👆 Tap to start!');
 }
 function startFromTap(e){
@@ -774,7 +774,7 @@ function countdown(done){
  phase='counting';hideOverlay();
  var ov=$('overlay'),cn=$('countNum');
  $('ovTitle').textContent='';$('ovText').textContent='👆 Drag to move · hold to fire!';
- $('ovMain').classList.add('hidden');$('ovExit').classList.add('hidden');
+ $('ovMain').classList.add('hidden');$('ovLock').classList.add('hidden');$('ovExit').classList.add('hidden');
  cn.classList.remove('hidden');ov.classList.remove('hidden');
  var n=3;cn.textContent=n;sfx('stage');
  var iv=setInterval(function(){n--;
@@ -798,7 +798,7 @@ function loadSave(){try{return JSON.parse(localStorage.getItem('popmash_blaster_
 function pauseGame(){
  if(phase!=='playing')return;
  phase='paused';releaseWake();saveRun();
- showOverlay('⏸️ Paused','⭐ '+G.score.toLocaleString()+(isEndless(prefs.diff)?' · ♾️ Wave ':' / 🏆 '+winTarget(prefs.diff).toLocaleString()+' · Stage ')+G.stage,'▶ Keep going',true);$('ovText').innerHTML+='<br>👆👆 Double-tap to resume';
+ showOverlay('⏸️ Paused','⭐ '+G.score.toLocaleString()+(isEndless(prefs.diff)?' · ♾️ Wave ':' / 🏆 '+winTarget(prefs.diff).toLocaleString()+' · Stage ')+G.stage,'▶ Keep going',true);$('ovText').innerHTML+='<br>👆👆 Double-tap to resume';$('ovLock').classList.remove('hidden');syncLockBtns();
 }
 function startRun(resume){
  if(resume&&resume.diff){prefs.diff=resume.diff;savePrefs()}
@@ -903,21 +903,28 @@ function requestWake(){wakeWanted=true;if(document.hidden||wakeLock)return;try{i
 function releaseWake(){wakeWanted=false;if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}}
 setInterval(function(){if((phase==='playing'||phase==='counting')&&!document.hidden)requestWake()},10000);
 var screenLocked=false;
+function syncLockBtns(){
+ $('lockBtn').textContent=screenLocked?'🔒 LOCKED — double-tap to unlock':'🔓 Screen lock';
+ $('lockBtn').setAttribute('aria-pressed',screenLocked?'true':'false');
+ var b=$('ovLock');if(b){b.textContent=screenLocked?'🔒 Screen locked — tap to unlock':'🔓 Screen lock';b.setAttribute('aria-pressed',screenLocked?'true':'false')}
+}
 function setLock(on){
- screenLocked=on;document.body.classList.toggle('screen-locked',on);
- $('lockBtn').textContent=on?'🔒 LOCKED — double-tap to unlock':'🔓 Screen lock';
- $('lockBtn').setAttribute('aria-pressed',on?'true':'false');
+ screenLocked=on;document.body.classList.toggle('screen-locked',on);syncLockBtns();
  if(on||phase==='playing'||phase==='counting')requestWake();else releaseWake()
 }
 (function(){var btn=$('lockBtn'),sy=0,lastTap=0;
  btn.addEventListener('pointerdown',function(e){sy=window.scrollY;e.preventDefault()});
  btn.addEventListener('click',function(){
   var now=Date.now();
-  if(screenLocked&&now-lastTap>450){lastTap=now;setStatus('🔒 Screen locked — double-tap the big button at the top to unlock');return}
+  if(screenLocked&&now-lastTap>450){lastTap=now;setStatus('🔒 Screen locked — double-tap the button at the top to unlock');return}
   lastTap=0;setLock(!screenLocked);
   window.scrollTo(0,sy);requestAnimationFrame(function(){window.scrollTo(0,sy)});
   setStatus(screenLocked?'🔒 Screen locked — stable gameplay':'🔓 Screen unlocked');
  });
+})();
+(function(){var b=$('ovLock');if(!b)return;
+ b.addEventListener('pointerdown',function(e){e.stopPropagation()});
+ b.addEventListener('click',function(e){e.stopPropagation();setLock(!screenLocked);setStatus(screenLocked?'🔒 Screen locked — stable gameplay':'🔓 Screen unlocked')});
 })();
 document.addEventListener('visibilitychange',function(){
  if(document.hidden){if(phase==='playing'){pauseGame()}saveRun()}
@@ -1258,7 +1265,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.2.4 -->
+<!-- PopMash Support & Suggest popup v1.2.5 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1286,7 +1293,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.2.4', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.2.5', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1425,7 +1432,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — screen stays awake, countdown, then go.", "Screen lock is off by default. Lock button stops page moving; double-tap it to unlock. Double-tap board to pause/resume."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb. Fewer drops on Medium, even fewer on Hard."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Reserve max Easy 6, Medium 4, Hard 2. Exit saves your run.", "Endless mode unlocks after beating Easy, Medium and Hard. Waves keep scaling — chase the highest score!","Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — screen stays awake, countdown, then go.", "Screen lock is off by default. Lock in the pause menu or with the lock button; double-tap the top button to unlock. Double-tap board to pause/resume."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb. Fewer drops on Medium, even fewer on Hard."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Reserve max Easy 6, Medium 4, Hard 2. Exit saves your run.", "Endless mode unlocks after beating Easy, Medium and Hard. Waves keep scaling — chase the highest score!","Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
