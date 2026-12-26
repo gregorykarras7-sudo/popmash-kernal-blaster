@@ -64,7 +64,8 @@ canvas#board{display:block;width:100%;aspect-ratio:3/4;border-radius:18px;border
 .touchpad button{flex:1;height:74px;font-size:30px;border-radius:20px;border:2px solid var(--line);background:rgba(255,255,255,.1);color:var(--text);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 .touchpad button:active,.touchpad button.held{background:var(--gold);color:#070818}
 #fireBtn{flex:1.3;background:linear-gradient(160deg,#ffe9a8,var(--gold));color:#070818;font-weight:900;font-size:22px}
-body.screen-locked{overscroll-behavior:none}
+body.screen-locked{overscroll-behavior:none;overflow:hidden}
+body.screen-locked #lockBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:999999;width:min(92vw,340px);min-height:64px;padding:16px 20px;font-size:20px;font-weight:900;color:#231400;background:linear-gradient(180deg,#ffe9a8,#ffb703);border:4px solid #fff;border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.75),0 0 0 4px rgba(255,45,150,.85),0 0 28px rgba(255,183,3,.9);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body.screen-locked #game{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body.screen-locked #game button{touch-action:manipulation}
 body.screen-locked #game .touchpad button{touch-action:none}
@@ -161,12 +162,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.8</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.9</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.8';
+var APP_VERSION='v1.1.9';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -881,7 +882,7 @@ setInterval(function(){if((phase==='playing'||phase==='counting')&&!document.hid
 var screenLocked=false;
 function setLock(on){
  screenLocked=on;document.body.classList.toggle('screen-locked',on);
- $('lockBtn').textContent=on?'🔒 Screen locked':'🔓 Screen lock';
+ $('lockBtn').textContent=on?'🔒 LOCKED — double-tap to unlock':'🔓 Screen lock';
  $('lockBtn').setAttribute('aria-pressed',on?'true':'false');
  if(on||phase==='playing'||phase==='counting')requestWake();else releaseWake()
 }
@@ -889,7 +890,7 @@ function setLock(on){
  btn.addEventListener('pointerdown',function(e){sy=window.scrollY;e.preventDefault()});
  btn.addEventListener('click',function(){
   var now=Date.now();
-  if(screenLocked&&now-lastTap>450){lastTap=now;setStatus('🔒 Screen locked — double-tap the button to unlock');return}
+  if(screenLocked&&now-lastTap>450){lastTap=now;setStatus('🔒 Screen locked — double-tap the big button at the top to unlock');return}
   lastTap=0;setLock(!screenLocked);
   window.scrollTo(0,sy);requestAnimationFrame(function(){window.scrollTo(0,sy)});
   setStatus(screenLocked?'🔒 Screen locked — stable gameplay':'🔓 Screen unlocked');
@@ -1234,7 +1235,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.1.8 -->
+<!-- PopMash Support & Suggest popup v1.1.9 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1262,7 +1263,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.1.8', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.1.9', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
