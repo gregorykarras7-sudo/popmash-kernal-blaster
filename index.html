@@ -88,13 +88,13 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <header><img id="gameLogo" src="logo.svg" width="512" height="512" decoding="async" alt="PopMash Kernal Blaster logo — popcorn spaceship blasting popcorn aliens"><h1>🍿 KERNAL BLASTER 👽</h1><div class="tag">Popcorn aliens. Butter blaster. Don't get captured!</div></header>
 
 <section id="home" class="card center">
-<p class="muted">The popcorn aliens swoop in and line up — then dive at your ship! Blast them with your 🧈 butter blaster. Watch the big 👽 Boss Moth: its tractor beam can capture your ship. Shoot it down <b>while it dives</b> with your ship attached: the rescued ship spins down and attaches to yours — rescue a captured dual pair for <b>triple</b>, a captured triple trio for <b>quad</b> ships! Every 10th stage a 👑 Mega Boss arrives with more health each time.</p>
+<p class="muted">The popcorn aliens swoop in and line up — then dive at your ship! Blast them with your 🧈 butter blaster. Watch the big 👽 Boss Moth: its tractor beam can capture your ship. Shoot it down <b>while it dives</b> with your ship attached: the rescued ship spins down and attaches to yours — rescue a captured dual pair for <b>triple</b>, a captured triple trio for <b>quad</b> ships! Every 10th stage a boss arrives with more health each time — Mega Kernal, Butter Baron, Popcorn Queen and Kernal King rotate, each with different attacks and alien escorts.</p>
 <details class="legendWrap"><summary>📖 Legend — enemies, power-ups &amp; rules</summary><div class="legend" aria-label="Game legend — enemies, power-ups, rules and controls"><details><summary>👽 ENEMIES · double points while diving</summary><span class="li">🐝 Bee Kernal · 50 / dive 100</span>
 <span class="li">🦋 Butter Moth · 80 / dive 160</span>
 <span class="li">👽 Boss Moth · 150 / dive 400 · 2 hits</span>
 <span class="li">🔫 Hard &amp; Endless: moths/bosses shoot back</span>
 <span class="li">⭐ Every 4th: Challenging · perfect +10,000</span>
-<span class="li">👑 Every 10th: Mega Boss · double drops</span></details><details><summary>🧈 BUTTER POWER-UPS</summary><span class="li">⚡ Rapid fire · faster shots · 12s</span>
+<span class="li">👑 Every 10th: rotating bosses + escorts · double drops</span></details><details><summary>🧈 BUTTER POWER-UPS</summary><span class="li">⚡ Rapid fire · faster shots · 12s</span>
 <span class="li">🧈 Drops: fewer on Medium, fewest on Hard</span>
 <span class="li">🛡️ Shield · blocks 1 hit</span>
 <span class="li">❤️ Extra heart</span>
@@ -136,7 +136,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <li>Aliens are worth double while diving. Boss Moths take 2 hits — blue first, then red.</li>
 <li>👽 Tractor beam: it grabs your ship(s) — single, dual pair, or triple trio — and they ride beside the boss. Shoot that abductor down <b>while it is diving</b> and the rescued ship(s) spin down and attach to your ship: single rescue = dual, dual pair = <b>triple</b>, triple trio = <b>quad</b> (max). <b>Triple/quad only unlock this way</b> — drops can't make them, and shooting the abductor when it isn't diving loses the captured ship(s). Getting captured costs a heart.</li>
 <li>🧈 Butter power-up drops: ⚡ rapid fire · 🛡️ shield · ❤️ extra heart · 🚀 extra ship (up to dual) · 💣 butter bomb. Fewer drops on Medium, even fewer on Hard. Lives total max (starting hearts + reserve): Easy 6, Medium 4, Hard 2, Endless 2.</li>
-<li>👑 Every 10th stage is a Mega Boss stage — one huge alien with a health bar (more health every time), swoops and escort kernals. Beat it for a big score and double drops!</li>
+<li>👑 Every 10th stage is a boss stage — bosses rotate: 👑 Mega Kernal (spread + swoop), 🧈 Butter Baron (spiral barrage), 👸 Popcorn Queen (summons escorts + aimed bursts), 🤴 Kernal King (charging dives + side shots). Health bar, more health each time, lots of escort aliens. Beat it for a big score and double drops!</li>
 <li>Every 4th stage is a ⭐ Challenging Stage — aliens just swoop through. Hit them all for a big bonus!</li>
 <li>Every stage is faster than the last — quicker dives, quicker shots. How far can you get?</li>
 <li>Extra ❤️ every 20,000 points, up to the lives total max (Easy 6, Medium 4, Hard 2, Endless 2; starting hearts count). Exit saves your run — Resume picks it back up.</li>
@@ -183,12 +183,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.7</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.8</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.7';
+var APP_VERSION='v1.2.8';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -220,6 +220,8 @@ function isBossStage(stage){return stage%10===0}
 function isChallenge(stage){return stage%4===0&&!isBossStage(stage)}
 function bossHp(stage,diff){return 30+(stage/10-1)*20+(diff==='endless'?stage:0)}
 function bossScore(stage){return 3000+stage*200}
+var BOSS_KINDS=[{id:'mega',name:'👑 Mega Kernal',attack:'spread shots + swoop',c1:'#7b2dff',c2:'#ff2d96'},{id:'baron',name:'🧈 Butter Baron',attack:'spiral butter barrage',c1:'#e07b00',c2:'#ffd23c'},{id:'queen',name:'👸 Popcorn Queen',attack:'summoned escorts + aimed bursts',c1:'#ff2d96',c2:'#a06bff'},{id:'king',name:'🤴 Kernal King',attack:'charging dives + side shots',c1:'#0aa06e',c2:'#2d7dff'}];
+function bossKind(stage){return BOSS_KINDS[Math.floor(stage/10-1)%BOSS_KINDS.length]}
 function shipOffsets(n){return n>=4?[-51,-17,17,51]:n===3?[-34,0,34]:n===2?[-18,18]:[0]}
 function stageSpeed(stage,diff){if(diff==='endless')return Math.min(4.6,DIFFS.endless.speed*(1+(stage-1)*0.12));return DIFFS[diff].speed*(1+Math.min(1.5,(stage-1)*0.15))}
 function extraLifeAt(score){return Math.floor(score/20000)}
@@ -262,7 +264,7 @@ function startStage(){
  var slots=formationSlots(prefs.diff);G.challengeTotal=slots.length;
  G.spawnTimer=0;G.diveTimer=2.4;G.beamTimer=8+Math.random()*6;G.escortTimer=5;
  if(isBossStage(G.stage)){G.spawnQueue=[];spawnMega();
-  setStatus('👑 BOSS STAGE '+G.stage+' — Mega Kernal, '+bossHp(G.stage,prefs.diff)+' health!');}
+  setStatus('👑 BOSS STAGE '+G.stage+' — '+bossKind(G.stage).name+', '+bossHp(G.stage,prefs.diff)+' health! '+bossKind(G.stage).attack+'!');}
  else{G.spawnQueue=slots.map(function(s,i){return{slot:s,delay:i*0.14}});
   setStatus((isEndless(prefs.diff)?'♾️ ENDLESS WAVE '+G.stage+' — faster & tougher! ':isChallenge(G.stage)?'⭐ CHALLENGING STAGE '+G.stage+' — hit them all!':'🚀 STAGE '+G.stage+' — popcorn aliens incoming!'));}
  sfx('stage');syncHud();
@@ -279,9 +281,14 @@ function spawnEnemy(slot){
 }
 function spawnMega(){
  var hp=bossHp(G.stage,prefs.diff);
- var e={type:'mega',slot:{col:4,row:0},hp:hp,maxHp:hp,state:'mega',t:0,x:W/2,y:118,rot:0,flap:0,
-  shootCd:2.2,swoopTimer:7,hasCaptured:false,shooter:isShooter('mega',prefs.diff)};
- G.enemies.push(e);return e;
+ var bk=bossKind(G.stage);
+ var e={type:'mega',bossKind:bk.id,bossName:bk.name,slot:{col:4,row:0},hp:hp,maxHp:hp,state:'mega',t:0,x:W/2,y:118,rot:0,flap:0,
+  shootCd:2.2,swoopTimer:bk.id==='king'?4.5:7,attackT:0,hasCaptured:false,shooter:true};
+ G.enemies.push(e);
+ // opening escort helpers flanking the boss
+ var openN=prefs.diff==='easy'?4:prefs.diff==='medium'?6:8;
+ for(var oi=0;oi<openN;oi++)spawnEnemy({type:oi%3===2?'boss':oi%2?'moth':'bee',col:oi%10,row:1+Math.floor(oi/5)});
+ return e;
 }
 function swayAt(t){return Math.sin(t*0.9)*22}
 function startDive(e){
@@ -349,7 +356,7 @@ function killEnemy(e,byBullet){
  }
  if(byBullet&&!isChallenge(G.stage)&&!G.bombing){
   if(e.type==='mega'){spawnDrop(e.x-26,e.y,'heart');spawnDrop(e.x+26,e.y);
-   setStatus('👑 MEGA BOSS DOWN! Clear the escorts!');sfx('boom')}
+   setStatus('👑 '+(e.bossName||'Mega Boss')+' DOWN! Clear the escorts!');sfx('boom')}
   else if(e.type==='boss'){if(Math.random()<(DIFFS[prefs.diff]||DIFFS.medium).bossDrop)spawnDrop(e.x,e.y)}
   else if(Math.random()<(DIFFS[prefs.diff]||DIFFS.medium).drop)spawnDrop(e.x,e.y);
  }
@@ -488,24 +495,33 @@ function update(dt){
       e.shootCd=(2.2+Math.random()*2.6)/(diff.fire*Math.min(1.6,sp))}}}}
   else if(e.state==='mega'){e.t+=dt;
    e.x=W/2+Math.sin(G.time*0.65)*135;e.y=118+Math.sin(G.time*1.7)*16;e.rot=Math.sin(G.time*0.65)*0.08;
-   e.shootCd-=dt;
-   if(e.shooter&&e.shootCd<=0&&p.alive){var ma=Math.atan2(p.y-e.y,p.x-e.x);
-    [-0.28,0,0.28].forEach(function(off){var a=ma+off,v=235;
-     G.ebullets.push({x:e.x,y:e.y+34,vx:Math.cos(a)*v,vy:Math.abs(Math.sin(a))*v+40})});
-    e.shootCd=Math.max(1.05,1.9-G.stage*0.015)/diff.fire}
+   e.shootCd-=dt;e.attackT+=dt;
+   if(e.shootCd<=0&&p.alive){var ma=Math.atan2(p.y-e.y,p.x-e.x);
+    if(e.bossKind==='baron'){for(var bi=0;bi<8;bi++){var ba=e.attackT*2.4+bi*Math.PI/4;
+      G.ebullets.push({x:e.x,y:e.y+20,vx:Math.cos(ba)*150,vy:Math.abs(Math.sin(ba))*150+70})}
+     e.shootCd=1.15/diff.fire}
+    else if(e.bossKind==='queen'){[-0.12,0,0.12].forEach(function(off){var a=ma+off,v=275;
+      G.ebullets.push({x:e.x,y:e.y+34,vx:Math.cos(a)*v,vy:Math.abs(Math.sin(a))*v+40})});
+     e.shootCd=0.95/diff.fire}
+    else if(e.bossKind==='king'){[-0.7,-0.35,0.35,0.7].forEach(function(off){var a=Math.PI/2+off,v=240;
+      G.ebullets.push({x:e.x,y:e.y+30,vx:Math.cos(a)*v,vy:Math.sin(a)*v})});
+     e.shootCd=1.25/diff.fire}
+    else{[-0.28,0,0.28].forEach(function(off){var a=ma+off,v=235;
+      G.ebullets.push({x:e.x,y:e.y+34,vx:Math.cos(a)*v,vy:Math.abs(Math.sin(a))*v+40})});
+     e.shootCd=Math.max(1.05,1.9-G.stage*0.015)/diff.fire}}
    e.swoopTimer-=dt;
    if(e.swoopTimer<=0){e.state='megaDive';e.t=0;e.diveDur=Math.max(1.9,3.1/sp);
     e.path=[{x:e.x,y:e.y},{x:e.x+(p.x-e.x)*0.4,y:330},{x:p.x,y:H-190},{x:W/2,y:118}];
-    setStatus('👑 MEGA BOSS SWOOPING!');sfx('beam')}
+    setStatus((e.bossName||'👑 Mega Boss')+(e.bossKind==='king'?' CHARGING!':' SWOOPING!'));sfx('beam')}
    G.escortTimer-=dt;
-   if(G.escortTimer<=0){G.escortTimer=6.5;
-    var escortCap=prefs.diff==='endless'?15:prefs.diff==='hard'?13:prefs.diff==='medium'?11:9;
-    var escortN=prefs.diff==='endless'?5:prefs.diff==='hard'?4:prefs.diff==='medium'?3:2;
-    if(G.enemies.length<escortCap){for(var es=0;es<escortN;es++)
-     spawnEnemy({type:Math.random()<0.4?'moth':'bee',col:Math.floor(Math.random()*10),row:2+Math.floor(Math.random()*2)})}}
+   if(G.escortTimer<=0){G.escortTimer=e.bossKind==='queen'?3.2:4.2;
+    var escortCap=prefs.diff==='endless'?21:prefs.diff==='hard'?19:prefs.diff==='medium'?16:13;
+    var escortN=(prefs.diff==='endless'?7:prefs.diff==='hard'?6:prefs.diff==='medium'?5:4)+(e.bossKind==='queen'?2:0);
+    if(G.enemies.length<escortCap){for(var es=0;es<escortN&&G.enemies.length<escortCap;es++)
+     spawnEnemy({type:es===0&&Math.random()<0.6?'boss':Math.random()<0.45?'moth':'bee',col:Math.floor(Math.random()*10),row:1+Math.floor(Math.random()*3)})}}
   }
   else if(e.state==='megaDive'){e.t+=dt/e.diveDur;
-   if(e.t>=1){e.state='mega';e.swoopTimer=Math.max(4.5,8-G.stage*0.08);e.x=W/2;e.y=118;e.rot=0}
+   if(e.t>=1){e.state='mega';e.swoopTimer=e.bossKind==='king'?Math.max(2.8,4.5-G.stage*0.04):Math.max(4.5,8-G.stage*0.08);e.x=W/2;e.y=118;e.rot=0}
    else{var md=bez(e.path[0],e.path[1],e.path[2],e.path[3],e.t);e.x=md.x;e.y=md.y;
     var md2=bez(e.path[0],e.path[1],e.path[2],e.path[3],Math.min(1,e.t+0.02));
     e.rot=Math.atan2(md2.y-md.y,md2.x-md.x)+Math.PI/2}}
@@ -623,9 +639,9 @@ function drawEnemy(e){
   ctx.beginPath();ctx.moveTo(-4,-14);ctx.quadraticCurveTo(-12,-26,-16,-24);ctx.moveTo(4,-14);ctx.quadraticCurveTo(12,-26,16,-24);ctx.stroke();
  }else if(e.type==='mega'){
   [-1,1].forEach(function(s){ctx.save();ctx.rotate(s*flap*0.55);
-   ctx.fillStyle=e.hp<=e.maxHp/3?'#ff2d55':'#7b2dff';
+   var bk2=BOSS_KINDS.filter(function(k){return k.id===e.bossKind})[0]||BOSS_KINDS[0];ctx.fillStyle=e.hp<=e.maxHp/3?'#ff2d55':bk2.c1;
    ctx.beginPath();ctx.ellipse(s*46,-10,42,24,s*0.4,0,6.29);ctx.fill();
-   ctx.fillStyle='#ff2d96';ctx.beginPath();ctx.ellipse(s*40,16,32,16,-s*0.35,0,6.29);ctx.fill();
+   ctx.fillStyle=bk2.c2;ctx.beginPath();ctx.ellipse(s*40,16,32,16,-s*0.35,0,6.29);ctx.fill();
    ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(s*56,-18,8,0,6.29);ctx.fill();ctx.restore()});
   drawPopcorn(0,0,40,0);
   ctx.fillStyle='#231400';ctx.beginPath();ctx.arc(-13,-6,6,0,6.29);ctx.arc(13,-6,6,0,6.29);ctx.fill();
@@ -657,7 +673,7 @@ function drawEnemy(e){
   ctx.fillStyle=e.hp<=e.maxHp/3?'#ff2d55':'#ff2d96';
   ctx.beginPath();ctx.roundRect(bx+2,by+2,(bw-4)*Math.max(0,e.hp/e.maxHp),14,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='900 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('👑 '+e.hp+' / '+e.maxHp+' HP',bx+bw/2,by+9.5);ctx.textBaseline='alphabetic'}
+  ctx.fillText((e.bossName||'👑 Mega Boss')+' '+e.hp+'/'+e.maxHp,bx+bw/2,by+9.5);ctx.textBaseline='alphabetic'}
 }
 function draw(){
  ctx.fillStyle='#05061a';ctx.fillRect(0,0,W,H);
@@ -1265,7 +1281,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.2.7 -->
+<!-- PopMash Support & Suggest popup v1.2.8 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1293,7 +1309,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.2.7', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.2.8', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1432,7 +1448,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — screen stays awake, countdown, then go.", "Screen lock is off by default. Lock in the pause menu or with the lock button; double-tap the top button to unlock. Double-tap board to pause/resume."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb. Fewer drops on Medium, even fewer on Hard."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Lives total max Easy 6, Medium 4, Hard 2, Endless 2 (starting hearts count). Exit saves your run.", "Endless mode unlocks after beating Easy, Medium and Hard. Waves keep scaling — chase the highest score!","Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — screen stays awake, countdown, then go.", "Screen lock is off by default. Lock in the pause menu or with the lock button; double-tap the top button to unlock. Double-tap board to pause/resume."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb. Fewer drops on Medium, even fewer on Hard."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Bosses rotate every 10th stage with different attacks and escorts. Extra heart every 20,000 points. Lives total max Easy 6, Medium 4, Hard 2, Endless 2 (starting hearts count). Exit saves your run.", "Endless mode unlocks after beating Easy, Medium and Hard. Waves keep scaling — chase the highest score!","Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
