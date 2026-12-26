@@ -108,7 +108,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
 <p><button class="btn small gold" type="button" onclick="if(window.PMWelcome)PMWelcome.open()">👋 Welcome &amp; Rules</button></p>
 <ul style="margin:10px 0 0 18px;padding:0;line-height:1.55">
-<li>👆 Drag on the board to move — your ship fires while you touch. Or hold ◀ ▶ and 🧈 FIRE. ⌨️ Arrows / A D move, Space fires, P pauses. Double-tap board pauses/unlocks; double-tap again resumes. Screen stays awake while playing.</li>
+<li>👆 Drag on the board to move — your ship fires while you touch. Or hold ◀ ▶ and 🧈 FIRE. ⌨️ Arrows / A D move, Space fires, P pauses. Double-tap board pauses; double-tap again resumes. Screen stays awake while playing.</li>
 <li>Aliens are worth double while diving. Boss Moths take 2 hits — blue first, then red.</li>
 <li>👽 Tractor beam: it grabs your ship(s) — single, dual pair, or triple trio — and they ride beside the boss. Shoot that abductor down <b>while it is diving</b> and the rescued ship(s) spin down and attach to your ship: single rescue = dual, dual pair = <b>triple</b>, triple trio = <b>quad</b> (max). <b>Triple/quad only unlock this way</b> — drops can't make them, and shooting the abductor when it isn't diving loses the captured ship(s). Getting captured costs a heart.</li>
 <li>🧈 Butter power-up drops: ⚡ rapid fire · 🛡️ shield · ❤️ extra heart · 🚀 extra ship (up to dual) · 💣 butter bomb. Boss Moths always drop one!</li>
@@ -158,12 +158,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.5</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.6</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.5';
+var APP_VERSION='v1.1.6';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -717,7 +717,7 @@ function tapToStart(done){
  var ov=$('overlay');ov.classList.remove('winner');ov.classList.add('ready');
  $('countNum').classList.add('hidden');
  $('ovTitle').textContent='👆 Tap to start!';
- $('ovText').innerHTML='Drag to move · hold to fire!<br>🔒 Screen locks when you tap';
+ $('ovText').innerHTML='Drag to move · hold to fire!<br>☀️ Screen stays awake while you play';
  $('ovMain').classList.add('hidden');$('ovExit').classList.add('hidden');
  ov.classList.remove('hidden');setStatus('👆 Tap to start!');
 }
@@ -725,9 +725,9 @@ function startFromTap(e){
  if(phase!=='ready')return;
  var sy=window.scrollY;if(e)e.preventDefault();
  $('overlay').classList.remove('ready');
- setLock(true);window.scrollTo(0,sy);
+ requestWake();window.scrollTo(0,sy);
  requestAnimationFrame(function(){window.scrollTo(0,sy)});
- setStatus('🔒 Screen locked — stable gameplay');
+ setStatus('☀️ Screen stays awake — double-tap board to pause');
  var done=pendingStart;pendingStart=null;countdown(done);
 }
 function countdown(done){
@@ -757,7 +757,7 @@ function clearSave(){try{localStorage.removeItem('popmash_blaster_save')}catch(e
 function loadSave(){try{return JSON.parse(localStorage.getItem('popmash_blaster_save')||'null')}catch(e){return null}}
 function pauseGame(){
  if(phase!=='playing')return;
- phase='paused';setLock(false);saveRun();
+ phase='paused';releaseWake();saveRun();
  showOverlay('⏸️ Paused','⭐ '+G.score.toLocaleString()+' / 🏆 '+winTarget(prefs.diff).toLocaleString()+' · Stage '+G.stage,'▶ Keep going',true);$('ovText').innerHTML+='<br>👆👆 Double-tap to resume';
 }
 function startRun(resume){
@@ -796,7 +796,7 @@ document.addEventListener('keyup',function(e){var k=e.key.toLowerCase();
  if(k==='arrowright'||k==='d')keys.right=false;
  if(k===' '||k==='arrowup'||k==='w')keys.fire=false;
 });
-function resumeGame(){if(phase!=='paused')return;hideOverlay();setLock(true);phase='playing';if(G&&G.winPending)winner();else if(G&&G.score>=winTarget(prefs.diff))queueWin()}
+function resumeGame(){if(phase!=='paused')return;hideOverlay();requestWake();phase='playing';if(G&&G.winPending)winner();else if(G&&G.score>=winTarget(prefs.diff))queueWin()}
 $('overlay').addEventListener('pointerdown',startFromTap);
 $('ovMain').onclick=function(){
  if(phase==='paused')resumeGame();
@@ -808,7 +808,7 @@ $('pauseBtn').onclick=function(){if(phase==='playing')pauseGame();else if(phase=
  function dblTap(e){var now=Date.now(),x=e.clientX||0,y=e.clientY||0;
   if(now-lastTap<380&&Math.abs(x-lastX)<60&&Math.abs(y-lastY)<60){lastTap=0;
    if(phase==='playing'){pauseGame();setStatus('⏸️ Paused — double-tap to resume')}
-   else if(phase==='paused'){resumeGame();setStatus('🔒 Screen locked — double-tap to pause')}
+   else if(phase==='paused'){resumeGame();setStatus('▶️ Resumed — double-tap to pause')}
    return}
   lastTap=now;lastX=x;lastY=y}
  canvas.addEventListener('pointerdown',dblTap);
@@ -1206,7 +1206,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.1.5 -->
+<!-- PopMash Support & Suggest popup v1.1.6 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1234,7 +1234,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.1.5', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.1.6', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1373,7 +1373,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — the screen locks, countdown, then go.", "Lock screen button for stable gameplay. Double-tap to unlock."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Exit saves your run.", "Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — screen stays awake, countdown, then go.", "Screen lock is off by default. Lock button stops page moving; double-tap it to unlock. Double-tap board to pause/resume."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Exit saves your run.", "Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
