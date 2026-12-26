@@ -25,7 +25,7 @@ header{text-align:center}h1{font-size:clamp(30px,8vw,48px);letter-spacing:1px;ba
 footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}footer a{color:var(--cyan)}
 .modes{display:flex;gap:8px;justify-content:center;margin:12px auto;max-width:520px}
 .modebtn{flex:1;cursor:pointer;font:inherit;font-weight:900;font-size:16px;padding:14px 6px;border-radius:18px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted)}
-.modebtn.sel{border-color:var(--gold);color:#070818;background:linear-gradient(160deg,#ffe9a8,var(--gold));box-shadow:0 0 18px rgba(255,210,60,.45)}
+.modebtn.locked{opacity:.55;filter:grayscale(.7);cursor:not-allowed}.modebtn.sel{border-color:var(--gold);color:#070818;background:linear-gradient(160deg,#ffe9a8,var(--gold));box-shadow:0 0 18px rgba(255,210,60,.45)}
 .modebtn small{display:block;font-size:12px;font-weight:700;margin-top:3px}
 .diffcol{flex:1;display:flex;flex-direction:column}.diffcol .modebtn{width:100%;flex:1}.beatenTrophy{height:30px;font-size:23px;line-height:30px;text-align:center}
 .lbl{font-weight:900;color:var(--muted);margin-top:12px;font-size:14px;letter-spacing:.5px}
@@ -93,7 +93,9 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <div class="diffcol"><button class="modebtn" data-diff="easy" aria-label="Easy, 5 hearts, win at 50,000 points">😌 EASY<small>❤️❤️❤️❤️❤️</small><small>🏆 50,000</small></button><div class="beatenTrophy" data-trophy="easy" aria-hidden="true"></div></div>
 <div class="diffcol"><button class="modebtn" data-diff="medium" aria-label="Medium, 3 hearts, win at 100,000 points">🚀 MEDIUM<small>❤️❤️❤️</small><small>🏆 100,000</small></button><div class="beatenTrophy" data-trophy="medium" aria-hidden="true"></div></div>
 <div class="diffcol"><button class="modebtn" data-diff="hard" aria-label="Hard, 1 heart, win at 150,000 points, shooters">🔥 HARD<small>❤️</small><small>🏆 150,000</small><small>🔫</small></button><div class="beatenTrophy" data-trophy="hard" aria-hidden="true"></div></div>
+<div class="diffcol"><button class="modebtn locked" data-diff="endless" id="endlessBtn" aria-disabled="true" aria-label="Endless mode locked. Beat Easy, Medium and Hard to unlock.">🔒 ENDLESS<small>❤️❤️❤️</small><small>♾️ Score chase</small><small id="endlessLockSmall">Beat E+M+H</small></button><div class="beatenTrophy" data-trophy="endless" aria-hidden="true"></div></div>
 </div>
+<p class="muted" id="endlessProgress" role="status" style="margin-top:2px">🔒 Endless locked — beat Easy, Medium &amp; Hard (0/3 🏆)</p>
 <div style="margin:14px 0">
 <button class="btn" id="btnPlay" style="font-size:21px;padding:16px 34px">▶ Play Kernal Blaster</button>
 <button class="btn gold hidden" id="btnResume">▶ Resume run</button>
@@ -116,6 +118,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <li>Every 4th stage is a ⭐ Challenging Stage — aliens just swoop through. Hit them all for a big bonus!</li>
 <li>Every stage is faster than the last — quicker dives, quicker shots. How far can you get?</li>
 <li>Extra ❤️ every 20,000 points. Exit saves your run — Resume picks it back up.</li>
+<li>♾️ <b>Endless</b> unlocks after you beat Easy, Medium <b>and</b> Hard (🏆 under each). No win target — waves keep getting faster and tougher, chase the highest score for the leaderboard!</li>
 </ul>
 </div>
 </section>
@@ -158,16 +161,16 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.7</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.8</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.7';
+var APP_VERSION='v1.1.8';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
-var DIFFS={easy:{lives:5,target:50000,aliens:32,fire:0.55,dive:2.6,speed:0.85,label:'Easy'},medium:{lives:3,target:100000,aliens:36,fire:0.9,dive:1.9,speed:1,label:'Medium'},hard:{lives:1,target:150000,aliens:42,fire:1.3,dive:1.35,speed:1.2,label:'Hard'}};
+var DIFFS={easy:{lives:5,target:50000,aliens:32,fire:0.55,dive:2.6,speed:0.85,label:'Easy'},medium:{lives:3,target:100000,aliens:36,fire:0.9,dive:1.9,speed:1,label:'Medium'},hard:{lives:1,target:150000,aliens:42,fire:1.3,dive:1.35,speed:1.2,label:'Hard'},endless:{lives:3,target:0,aliens:42,fire:1.35,dive:1.25,speed:1.15,label:'Endless'}};
 var TYPES={bee:{score:50,diveScore:100,hp:1,r:15},moth:{score:80,diveScore:160,hp:1,r:16},boss:{score:150,diveScore:400,hp:2,r:19},mega:{score:5000,diveScore:5000,hp:30,r:44}};
 function formationSlots(diff){var s=[];var i;diff=diff||'easy';
  if(diff==='easy'){
@@ -179,19 +182,22 @@ function formationSlots(diff){var s=[];var i;diff=diff||'easy';
  }
  for(i=0;i<10;i++)s.push({type:'bee',col:i,row:2});
  for(i=0;i<10;i++)s.push({type:'bee',col:i,row:3});
- if(diff==='hard')for(i=0;i<6;i++)s.push({type:'bee',col:2+i,row:4});
+ if(diff==='hard'||diff==='endless')for(i=0;i<6;i++)s.push({type:'bee',col:2+i,row:4});
  return s}
 function winTarget(diff){return DIFFS[diff||'medium'].target}
-function isShooter(type,diff){return diff==='hard'&&(type==='moth'||type==='boss'||type==='mega')}
+function isEndless(diff){return diff==='endless'}
+function beatenCount(w){return (w&&w.easy?1:0)+(w&&w.medium?1:0)+(w&&w.hard?1:0)}
+function endlessUnlocked(w){return beatenCount(w)>=3}
+function isShooter(type,diff){return (diff==='hard'||diff==='endless')&&(type==='moth'||type==='boss'||type==='mega')}
 function slotPos(slot,sway){return{x:52+slot.col*42+(sway||0),y:92+slot.row*44}}
 function bez(p0,p1,p2,p3,t){var u=1-t;return{x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y}}
 function scoreFor(type,diving){var t=TYPES[type];return diving?t.diveScore:t.score}
 function isBossStage(stage){return stage%10===0}
 function isChallenge(stage){return stage%4===0&&!isBossStage(stage)}
-function bossHp(stage){return 30+(stage/10-1)*20}
+function bossHp(stage,diff){return 30+(stage/10-1)*20+(diff==='endless'?stage:0)}
 function bossScore(stage){return 3000+stage*200}
 function shipOffsets(n){return n>=4?[-51,-17,17,51]:n===3?[-34,0,34]:n===2?[-18,18]:[0]}
-function stageSpeed(stage,diff){return DIFFS[diff].speed*(1+Math.min(1.5,(stage-1)*0.15))}
+function stageSpeed(stage,diff){if(diff==='endless')return Math.min(4.6,DIFFS.endless.speed*(1+(stage-1)*0.12));return DIFFS[diff].speed*(1+Math.min(1.5,(stage-1)*0.15))}
 function extraLifeAt(score){return Math.floor(score/20000)}
 //CORE END
 var canvas=$('board'),ctx=canvas.getContext('2d');
@@ -199,9 +205,11 @@ var prefs={diff:'medium',color:'#00dcff',size:100,sizeLocked:false};
 try{var sv=JSON.parse(localStorage.getItem('popmash_blaster_prefs')||'{}');for(var k in sv)prefs[k]=sv[k]}catch(e){}
 function savePrefs(){try{localStorage.setItem('popmash_blaster_prefs',JSON.stringify(prefs))}catch(e){}}
 var best=0;try{best=+localStorage.getItem('popmash_blaster_best')||0}catch(e){}
+var endlessBest=0;try{endlessBest=+localStorage.getItem('popmash_blaster_endless_best')||0}catch(e){}
 var wins={easy:false,medium:false,hard:false};
 try{var swins=JSON.parse(localStorage.getItem('popmash_blaster_wins_v1')||'null');if(swins)for(var wk in wins)wins[wk]=!!swins[wk]}catch(e){}
 function saveWins(){try{localStorage.setItem('popmash_blaster_wins_v1',JSON.stringify(wins))}catch(e){}}
+if(prefs.diff==='endless'&&!endlessUnlocked(wins))prefs.diff='medium';if(!DIFFS[prefs.diff])prefs.diff='medium';
 var SHIP_COLORS=['#00dcff','#ffd23c','#ff2d96','#3dff8e','#a06bff','#ff7a1a','#ffffff','#ff2d55'];
 var G=null,phase='home',raf=null,lastTs=0,keys={},touch={left:false,right:false,fire:false,dragX:null};
 var stars=[];for(var si=0;si<110;si++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.8+0.4,v:14+Math.random()*46});
@@ -230,22 +238,23 @@ function startStage(){
  var slots=formationSlots(prefs.diff);G.challengeTotal=slots.length;
  G.spawnTimer=0;G.diveTimer=2.4;G.beamTimer=8+Math.random()*6;G.escortTimer=5;
  if(isBossStage(G.stage)){G.spawnQueue=[];spawnMega();
-  setStatus('👑 BOSS STAGE '+G.stage+' — Mega Kernal, '+bossHp(G.stage)+' health!');}
+  setStatus('👑 BOSS STAGE '+G.stage+' — Mega Kernal, '+bossHp(G.stage,prefs.diff)+' health!');}
  else{G.spawnQueue=slots.map(function(s,i){return{slot:s,delay:i*0.14}});
-  setStatus(isChallenge(G.stage)?'⭐ CHALLENGING STAGE '+G.stage+' — hit them all!':'🚀 STAGE '+G.stage+' — popcorn aliens incoming!');}
+  setStatus((isEndless(prefs.diff)?'♾️ ENDLESS WAVE '+G.stage+' — faster & tougher! ':isChallenge(G.stage)?'⭐ CHALLENGING STAGE '+G.stage+' — hit them all!':'🚀 STAGE '+G.stage+' — popcorn aliens incoming!'));}
  sfx('stage');syncHud();
 }
 function spawnEnemy(slot){
  var fromLeft=(slot.col%2===0);
  var p0={x:fromLeft?-30:W+30,y:60+slot.row*30};
  var sp=slotPos(slot,0);
- var e={type:slot.type,slot:slot,hp:TYPES[slot.type].hp,state:'enter',t:0,x:p0.x,y:p0.y,rot:0,flap:Math.random()*6,
+ var hpBonus=isEndless(prefs.diff)?(slot.type==='boss'?Math.floor(G.stage/5):slot.type==='moth'?Math.floor(G.stage/10):0):0;
+ var e={type:slot.type,slot:slot,hp:TYPES[slot.type].hp+hpBonus,state:'enter',t:0,x:p0.x,y:p0.y,rot:0,flap:Math.random()*6,
   path:[p0,{x:fromLeft?W*0.25:W*0.75,y:H*0.42},{x:fromLeft?W*0.8:W*0.2,y:H*0.3},{x:sp.x,y:sp.y}],
   shootCd:1+Math.random()*3,hasCaptured:false,shooter:isShooter(slot.type,prefs.diff)};
  G.enemies.push(e);return e;
 }
 function spawnMega(){
- var hp=bossHp(G.stage);
+ var hp=bossHp(G.stage,prefs.diff);
  var e={type:'mega',slot:{col:4,row:0},hp:hp,maxHp:hp,state:'mega',t:0,x:W/2,y:118,rot:0,flap:0,
   shootCd:2.2,swoopTimer:7,hasCaptured:false,shooter:isShooter('mega',prefs.diff)};
  G.enemies.push(e);return e;
@@ -268,16 +277,16 @@ function syncHud(){
  if(!G)return;
  $('scorePill').textContent='⭐ '+G.score.toLocaleString();
  $('livesPill').textContent=G.lives>0?'❤️'.repeat(Math.min(8,G.lives)):'💀';
- var stageLabel=(isBossStage(G.stage)?'👑 BOSS STAGE ':isChallenge(G.stage)?'⭐ STAGE ':'🚀 STAGE ')+G.stage;
+ var stageLabel=(isEndless(prefs.diff)?'♾️ WAVE ':isBossStage(G.stage)?'👑 BOSS STAGE ':isChallenge(G.stage)?'⭐ STAGE ':'🚀 STAGE ')+G.stage;
  $('stagePill').textContent=stageLabel;
  var sb=$('stageBadge');if(sb){sb.textContent=stageLabel;sb.classList.toggle('challenge',isChallenge(G.stage));sb.classList.toggle('boss',isBossStage(G.stage))}
- $('bestPill').textContent='🏅 Best '+Math.max(best,G.score).toLocaleString();
- var wp=$('winPill');if(wp)wp.textContent='🏆 '+Math.min(G.score,winTarget(prefs.diff)).toLocaleString()+' / '+winTarget(prefs.diff).toLocaleString();
+ $('bestPill').textContent='🏅 Best '+Math.max(isEndless(prefs.diff)?endlessBest:best,G.score).toLocaleString();
+ var wp=$('winPill');if(wp)wp.textContent=isEndless(prefs.diff)?'♾️ ENDLESS · ⭐ '+G.score.toLocaleString():'🏆 '+Math.min(G.score,winTarget(prefs.diff)).toLocaleString()+' / '+winTarget(prefs.diff).toLocaleString();
  var p=G.player,tags=[];
  if(p.ships>=4)tags.push('🚀🚀🚀🚀 QUAD');else if(p.ships===3)tags.push('🚀🚀🚀 TRIPLE');else if(p.ships===2)tags.push('🚀🚀 DUAL');if(p.shield)tags.push('🛡️');if(p.rapid>0)tags.push('⚡ '+Math.ceil(p.rapid)+'s');
  if(G.capturedBy)tags.push('👽 ship captured!');
  var pp=$('powPill');pp.textContent=tags.join(' · ');pp.classList.toggle('hidden',!tags.length);
- $('bestLine').textContent=best>0?'🏅 Best score: '+best.toLocaleString():'';
+ $('bestLine').textContent=(best>0?'🏅 Best score: '+best.toLocaleString():'')+(endlessBest>0?' · ♾️ Endless best: '+endlessBest.toLocaleString():'');
 }
 function burst(x,y,color,n){for(var i=0;i<(n||16);i++){var a=Math.random()*6.28,v=40+Math.random()*170;
  G.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.5+Math.random()*0.5,color:color,r:2+Math.random()*3})}}
@@ -286,8 +295,9 @@ function addScore(n,x,y){G.score+=n;floatText(x,y,'+'+n);
  var ex=extraLifeAt(G.score);
  if(ex>G.extraGiven){G.extraGiven=ex;G.lives++;setStatus('❤️ Extra heart! 20,000 points!');sfx('power')}
  if(G.score>best){best=G.score;try{localStorage.setItem('popmash_blaster_best',best)}catch(e){}}
+ if(isEndless(prefs.diff)&&G.score>endlessBest){endlessBest=G.score;try{localStorage.setItem('popmash_blaster_endless_best',endlessBest)}catch(e){}}
  syncHud();
- if(G.score>=winTarget(prefs.diff))queueWin();}
+ if(!isEndless(prefs.diff)&&G.score>=winTarget(prefs.diff))queueWin();}
 function fire(){
  var p=G.player;if(!p.alive)return;
  var maxB=p.ships*2;if(G.bullets.length>=maxB)return;
@@ -347,7 +357,7 @@ function captureShip(e){
 function confetti(n){var cols=['#ffd23c','#ff2d96','#00dcff','#3dff8e','#a06bff','#ffffff'];
  for(var i=0;i<(n||5);i++)burst(40+Math.random()*(W-80),90+Math.random()*300,cols[i%cols.length],26)}
 function queueWin(){
- if(!G||G.won||G.winPending||phase!=='playing')return;
+ if(!G||G.won||G.winPending||phase!=='playing'||isEndless(prefs.diff))return;
  G.winPending=true;G.ebullets=[];G.player.invuln=Math.max(G.player.invuln,2);
  wins[prefs.diff]=true;saveWins();
  if(window.PopMashLeaderboard&&PopMashLeaderboard.promptWin)PopMashLeaderboard.promptWin(1000,G.id,G.score,'⭐ '+G.score.toLocaleString()+' · 🏆 target reached');
@@ -363,7 +373,7 @@ function winner(){
  if(window.PopMashLeaderboard&&PopMashLeaderboard.promptWin)PopMashLeaderboard.promptWin(1000,G.id,G.score,'⭐ '+G.score.toLocaleString()+' · 🏆 target reached');
  confetti(9);
  showOverlay('<span class="winTrophy">🏆</span><br><span class="winStars">⭐ YOU WIN! ⭐</span>',
-  '🏆 '+G.score.toLocaleString()+' / '+winTarget(prefs.diff).toLocaleString()+'<br>🚀 Stage '+G.stage+' · 👽 Aliens down '+G.aliensDown+'<br>🎯 Accuracy '+acc+'% · 🏅 Best '+best.toLocaleString(),'▶ Play again',true);
+  '🏆 '+G.score.toLocaleString()+' / '+winTarget(prefs.diff).toLocaleString()+(endlessUnlocked(wins)?'<br>♾️ <b>ENDLESS MODE UNLOCKED!</b>':'<br>🔒 Endless: '+beatenCount(wins)+'/3 beaten')+'<br>🚀 Stage '+G.stage+' · 👽 Aliens down '+G.aliensDown+'<br>🎯 Accuracy '+acc+'% · 🏅 Best '+best.toLocaleString(),'▶ Play again',true);
  $('overlay').classList.add('winner');
  setStatus('🏆 YOU WIN! ⭐ '+G.score.toLocaleString());
  syncHud();
@@ -373,6 +383,11 @@ function gameOver(){
  if(G&&G.winPending){winner();return}
  phase='over';setLock(false);clearSave();
  var acc=G.shots?Math.round(100*G.hits/G.shots):0;
+ if(isEndless(prefs.diff)){
+  var epts=Math.min(1000,Math.max(1,Math.round(G.score/150)));
+  if(window.PopMashLeaderboard&&PopMashLeaderboard.promptWin)PopMashLeaderboard.promptWin(epts,G.id,G.score,'♾️ Endless ⭐ '+G.score.toLocaleString()+' · Wave '+G.stage,'♾️ Endless run over!');
+  showOverlay('♾️ ENDLESS OVER','⭐ Score '+G.score.toLocaleString()+' · ♾️ Wave '+G.stage+'<br>👽 Aliens down '+G.aliensDown+'<br>🎯 Accuracy '+acc+'% · 🏅 Endless best '+endlessBest.toLocaleString()+lbHint(),'▶ Play again',true);
+  setStatus('♾️ Endless over — ⭐ '+G.score.toLocaleString()+' · Wave '+G.stage);syncHome();return}
  var pts=Math.min(999,Math.max(1,Math.round(1000*G.score/winTarget(prefs.diff))));
  if(window.PopMashLeaderboard)PopMashLeaderboard.record(false,pts,G.id,G.score);
  showOverlay('💥 GAME OVER','⭐ Score '+G.score.toLocaleString()+' / 🏆 '+winTarget(prefs.diff).toLocaleString()+' · Stage '+G.stage+'<br>👽 Aliens down '+G.aliensDown+'<br>🎯 Accuracy '+acc+'% · 🏅 Best '+best.toLocaleString()+lbHint(),'▶ Play again',true);
@@ -416,7 +431,8 @@ function update(dt){
  if(formed.length&&!isChallenge(G.stage)){
   G.diveTimer-=dt;
   if(G.diveTimer<=0){var e=formed[Math.floor(Math.random()*formed.length)];startDive(e);
-   if(Math.random()<0.35&&formed.length>4){var e2=formed[Math.floor(Math.random()*formed.length)];if(e2!==e)startDive(e2)}
+   if(Math.random()<(isEndless(prefs.diff)?Math.min(0.85,0.35+G.stage*0.03):0.35)&&formed.length>4){var e2=formed[Math.floor(Math.random()*formed.length)];if(e2!==e)startDive(e2)}
+   if(isEndless(prefs.diff)&&G.stage>=6&&formed.length>6&&Math.random()<0.4){var e3=formed[Math.floor(Math.random()*formed.length)];startDive(e3)}
    G.diveTimer=diff.dive/Math.min(2.6,sp)*(0.7+Math.random()*0.7)}
   G.beamTimer-=dt;
   if(G.beamTimer<=0){
@@ -459,8 +475,8 @@ function update(dt){
     setStatus('👑 MEGA BOSS SWOOPING!');sfx('beam')}
    G.escortTimer-=dt;
    if(G.escortTimer<=0){G.escortTimer=6.5;
-    var escortCap=prefs.diff==='hard'?13:prefs.diff==='medium'?11:9;
-    var escortN=prefs.diff==='hard'?4:prefs.diff==='medium'?3:2;
+    var escortCap=prefs.diff==='endless'?15:prefs.diff==='hard'?13:prefs.diff==='medium'?11:9;
+    var escortN=prefs.diff==='endless'?5:prefs.diff==='hard'?4:prefs.diff==='medium'?3:2;
     if(G.enemies.length<escortCap){for(var es=0;es<escortN;es++)
      spawnEnemy({type:Math.random()<0.4?'moth':'bee',col:Math.floor(Math.random()*10),row:2+Math.floor(Math.random()*2)})}}
   }
@@ -758,12 +774,13 @@ function loadSave(){try{return JSON.parse(localStorage.getItem('popmash_blaster_
 function pauseGame(){
  if(phase!=='playing')return;
  phase='paused';releaseWake();saveRun();
- showOverlay('⏸️ Paused','⭐ '+G.score.toLocaleString()+' / 🏆 '+winTarget(prefs.diff).toLocaleString()+' · Stage '+G.stage,'▶ Keep going',true);$('ovText').innerHTML+='<br>👆👆 Double-tap to resume';
+ showOverlay('⏸️ Paused','⭐ '+G.score.toLocaleString()+(isEndless(prefs.diff)?' · ♾️ Wave ':' / 🏆 '+winTarget(prefs.diff).toLocaleString()+' · Stage ')+G.stage,'▶ Keep going',true);$('ovText').innerHTML+='<br>👆👆 Double-tap to resume';
 }
 function startRun(resume){
  if(resume&&resume.diff){prefs.diff=resume.diff;savePrefs()}
+ if(prefs.diff==='endless'&&!endlessUnlocked(wins)){prefs.diff='medium';savePrefs()}
  newGame(resume);showGame();syncHome();
- tapToStart(function(){if(G&&G.score>=winTarget(prefs.diff))queueWin()});
+ tapToStart(function(){if(G&&!isEndless(prefs.diff)&&G.score>=winTarget(prefs.diff))queueWin()});
 }
 function exitToMain(){saveRun();setLock(false);showHome()}
 // ---- controls ----
@@ -800,7 +817,7 @@ document.addEventListener('keyup',function(e){var k=e.key.toLowerCase();
  if(k==='arrowright'||k==='d')keys.right=false;
  if(k===' '||k==='arrowup'||k==='w')keys.fire=false;
 });
-function resumeGame(){if(phase!=='paused')return;hideOverlay();requestWake();phase='playing';if(G&&G.winPending)winner();else if(G&&G.score>=winTarget(prefs.diff))queueWin()}
+function resumeGame(){if(phase!=='paused')return;hideOverlay();requestWake();phase='playing';if(G&&G.winPending)winner();else if(G&&!isEndless(prefs.diff)&&G.score>=winTarget(prefs.diff))queueWin()}
 $('overlay').addEventListener('pointerdown',startFromTap);
 $('ovMain').onclick=function(){
  if(phase==='paused')resumeGame();
@@ -825,15 +842,22 @@ $('btnPlay').onclick=function(){clearSave();startRun(null)};
 $('btnResume').onclick=function(){var s=loadSave();if(s)startRun(s)};
 $('helpBtn').onclick=function(){$('help').classList.toggle('hidden')};
 document.querySelectorAll('[data-diff]').forEach(function(b){
- b.onclick=function(){prefs.diff=b.dataset.diff;savePrefs();syncHome();sfx('power')};
+ b.onclick=function(){if(b.dataset.diff==='endless'&&!endlessUnlocked(wins)){syncHome();var ep=$('endlessProgress');if(ep)ep.textContent='🔒 Endless locked — beat Easy, Medium & Hard first ('+beatenCount(wins)+'/3 🏆)';sfx('hit');return}prefs.diff=b.dataset.diff;savePrefs();syncHome();sfx('power')};
 });
 function syncHome(){
  document.querySelectorAll('[data-diff]').forEach(function(b){b.classList.toggle('sel',b.dataset.diff===prefs.diff)});
- document.querySelectorAll('[data-trophy]').forEach(function(t){t.textContent=wins[t.dataset.trophy]?'🏆':''});
+ document.querySelectorAll('[data-trophy]').forEach(function(t){t.textContent=t.dataset.trophy==='endless'?(endlessUnlocked(wins)?'♾️🏆':'🔒'):(wins[t.dataset.trophy]?'🏆':'')});
+ var unlocked=endlessUnlocked(wins),eb=$('endlessBtn');
+ if(eb){eb.classList.toggle('locked',!unlocked);eb.setAttribute('aria-disabled',unlocked?'false':'true');
+  eb.setAttribute('aria-label',unlocked?'Endless mode, 3 hearts, waves keep scaling, score chase':'Endless mode locked. Beat Easy, Medium and Hard to unlock. '+beatenCount(wins)+' of 3 beaten.');
+  eb.innerHTML=(unlocked?'♾️ ENDLESS':'🔒 ENDLESS')+'<small>❤️❤️❤️</small><small>♾️ Score chase</small><small>'+(unlocked?'Waves scale up!':'Beat E+M+H')+'</small>'}
+ var ep=$('endlessProgress');
+ if(ep)ep.innerHTML=unlocked?'♾️ <b>Endless unlocked!</b> Waves keep scaling — chase the leaderboard score!'+(endlessBest>0?' · 🏅 Endless best '+endlessBest.toLocaleString():''):'🔒 Endless locked — beat '+(wins.easy?'✅':'⬜')+' Easy '+(wins.medium?'✅':'⬜')+' Medium '+(wins.hard?'✅':'⬜')+' Hard ('+beatenCount(wins)+'/3 🏆)';
+ $('btnPlay').textContent=prefs.diff==='endless'?'▶ Play Endless ♾️':'▶ Play Kernal Blaster';
  var s=loadSave();
  $('btnResume').classList.toggle('hidden',!s);
  if(s)$('btnResume').textContent='▶ Resume — Stage '+s.stage+' · ⭐ '+s.score.toLocaleString();
- $('bestLine').textContent=best>0?'🏅 Best score: '+best.toLocaleString():'';
+ $('bestLine').textContent=(best>0?'🏅 Best score: '+best.toLocaleString():'')+(endlessBest>0?' · ♾️ Endless best: '+endlessBest.toLocaleString():'');
  document.querySelectorAll('#shipSwatches .swatch').forEach(function(b){b.classList.toggle('sel',b.dataset.color===prefs.color)});
 }
 SHIP_COLORS.forEach(function(c){
@@ -1127,13 +1151,13 @@ function refresh(){publish(false);var list=wrap.querySelector("#pmlb-list");list
    Pending prompts persist, so leaving before answering asks again next visit. */
 var promptEl=null,promptTimer=null,activePrompt=null;
 function pendingWins(){if(!Array.isArray(S.pendingWins))S.pendingWins=[];return S.pendingWins}
-function promptWin(points,eventId,score,label){
+function promptWin(points,eventId,score,label,heading){
  var id=eventId||(GAME+":w:"+Date.now());
  if(id===lastEvent||id===S.lastEvent)return;
  var q=pendingWins();
  for(var i=0;i<q.length;i++)if(q[i].id===id){ /* same win again: refresh final score, never duplicate */
-  q[i].points=points|0;if(isFinite(score))q[i].score=Math.floor(score);if(label)q[i].label=String(label);save(S);schedulePrompt();return}
- q.push({id:id,points:points|0,score:isFinite(score)?Math.floor(score):null,label:String(label||"")});
+  q[i].points=points|0;if(isFinite(score))q[i].score=Math.floor(score);if(label)q[i].label=String(label);if(heading)q[i].heading=String(heading);save(S);schedulePrompt();return}
+ q.push({id:id,points:points|0,score:isFinite(score)?Math.floor(score):null,label:String(label||""),heading:String(heading||"")});
  save(S);schedulePrompt()}
 function schedulePrompt(){
  if(activePrompt||promptTimer||!pendingWins().length)return;
@@ -1145,7 +1169,7 @@ function buildPrompt(){
  el.style.cssText="position:fixed;inset:0;background:rgba(4,6,26,.82);display:none;align-items:center;justify-content:center;z-index:99990;padding:16px;box-sizing:border-box;font-family:inherit";
  el.innerHTML='<div style="background:#171238;color:#fff;border:3px solid #ffd94d;border-radius:24px;padding:24px 20px;text-align:center;max-width:420px;width:100%;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.7)">'+
  '<div style="font-size:52px;line-height:1">🏆</div>'+
- '<div id="pmlb-win-ask"><h3 style="margin:8px 0 6px;font-size:24px">You win!</h3>'+
+ '<div id="pmlb-win-ask"><h3 id="pmlb-win-heading" style="margin:8px 0 6px;font-size:24px">You win!</h3>'+
  '<p style="margin:0 0 6px;font-size:17px">Save your score to the leaderboard?</p>'+
  '<p id="pmlb-win-label" style="margin:0 0 16px;opacity:.85;font-weight:700"></p>'+
  '<div style="display:flex;gap:10px"><button id="pmlb-win-yes" type="button" style="flex:1;padding:14px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;font-size:17px;font-weight:800;cursor:pointer">Yes, save it</button>'+
@@ -1182,7 +1206,7 @@ function buildPrompt(){
 function showPrompt(){
  var q=pendingWins();if(!q.length||activePrompt)return;
  activePrompt=q[0];var el=buildPrompt();
- el.querySelector("#pmlb-win-label").textContent=activePrompt.label||"";
+ el.querySelector("#pmlb-win-label").textContent=activePrompt.label||"";el.querySelector("#pmlb-win-heading").textContent=activePrompt.heading||"You win!";
  el.querySelector("#pmlb-win-ask").style.display="block";
  el.querySelector("#pmlb-win-name-step").style.display="none";
  el.querySelector("#pmlb-win-done-step").style.display="none";
@@ -1210,7 +1234,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.1.7 -->
+<!-- PopMash Support & Suggest popup v1.1.8 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1238,7 +1262,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.1.7', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.1.8', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1377,7 +1401,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — screen stays awake, countdown, then go.", "Screen lock is off by default. Lock button stops page moving; double-tap it to unlock. Double-tap board to pause/resume."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Exit saves your run.", "Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — screen stays awake, countdown, then go.", "Screen lock is off by default. Lock button stops page moving; double-tap it to unlock. Double-tap board to pause/resume."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Exit saves your run.", "Endless mode unlocks after beating Easy, Medium and Hard. Waves keep scaling — chase the highest score!","Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
