@@ -53,7 +53,7 @@ canvas#board{display:block;width:100%;aspect-ratio:3/4;border-radius:18px;border
 @media (prefers-reduced-motion:reduce){.winTrophy,.winStars{animation:none}}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:540px;margin:10px auto 2px}
 .legend h3{width:100%;margin:8px 0 0;font-size:14px;letter-spacing:.5px;color:var(--gold)}
-.legend .li{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.legend .li{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(0,0,0,.35);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;white-space:normal;max-width:100%;text-align:center;line-height:1.3;overflow-wrap:break-word}
 .ctlbar{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px auto 2px;flex-wrap:wrap}
 .ctlbtn{cursor:pointer;font:inherit;font-weight:900;font-size:15px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted);touch-action:manipulation;white-space:nowrap}
 #lockBtn{width:216px}#pauseBtn{width:152px}
@@ -87,10 +87,10 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <h3>👽 ENEMIES · double points while diving</h3>
 <span class="li">🐝 Bee Kernal · 50 / dive 100</span>
 <span class="li">🦋 Butter Moth · 80 / dive 160</span>
-<span class="li">👽 Boss Moth · 150 / dive 400 · 2 hits · always drops 🧈</span>
+<span class="li">👽 Boss Moth · 150 / dive 400 · 2 hits</span>
 <span class="li">🔫 Hard &amp; Endless: moths/bosses shoot back</span>
-<span class="li">⭐ Every 4th stage: Challenging Stage · perfect = +10,000</span>
-<span class="li">👑 Every 10th stage: Mega Boss · more health each time · double drops</span>
+<span class="li">⭐ Every 4th: Challenging · perfect +10,000</span>
+<span class="li">👑 Every 10th: Mega Boss · double drops</span>
 <h3>🧈 BUTTER POWER-UPS</h3>
 <span class="li">⚡ Rapid fire · 12s</span>
 <span class="li">🛡️ Shield · blocks 1 hit</span>
@@ -100,18 +100,18 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <span class="li">❤️ Extra heart every 20,000 points</span>
 <h3>🚀 RESCUE RULE</h3>
 <span class="li">👽 Tractor beam captures single / dual / triple</span>
-<span class="li">🎯 Shoot the abductor <b>while it dives</b> — rescued ship spins down &amp; attaches</span>
-<span class="li">🚀🚀 Dual pair rescue = TRIPLE · 🚀🚀🚀 triple trio rescue = QUAD (max)</span>
-<span class="li">⚠️ Triple/quad only by dive rescue — drops can't make them; non-dive kill loses captured ships</span>
+<span class="li">🎯 Shoot abductor <b>mid-dive</b> — ship spins down &amp; attaches</span>
+<span class="li">🚀🚀 Rescue = TRIPLE · 🚀🚀🚀 rescue = QUAD</span>
+<span class="li">⚠️ Triple/quad: dive rescue only</span>
 <h3>♾️ MODES</h3>
-<span class="li">😌 Easy 🏆 50,000 · 🚀 Medium 🏆 100,000 · 🔥 Hard 🏆 150,000</span>
-<span class="li">🔒 Endless locked until Easy + Medium + Hard beaten · then waves keep scaling, score chase</span>
+<span class="li">😌 50k · 🚀 100k · 🔥 150k 🏆</span>
+<span class="li">🔒 Endless: beat Easy+Medium+Hard</span>
 <h3>🎮 CONTROLS</h3>
 <span class="li">👆 Drag board to move + fire</span>
-<span class="li">◀ ▶ Hold to slide + 🧈 FIRE together (multi-touch)</span>
+<span class="li">◀ ▶ + 🧈 FIRE together</span>
 <span class="li">⌨️ Arrows / A D move · Space fire · P pause</span>
 <span class="li">👆👆 Double-tap board = pause / resume</span>
-<span class="li">🔓 Screen lock OFF by default · locked = big top button, double-tap to unlock · screen stays awake</span>
+<span class="li">🔓 Lock OFF default · double-tap top button to unlock</span>
 </div>
 <div class="lbl">DIFFICULTY</div>
 <div class="modes" role="group" aria-label="Difficulty">
@@ -186,12 +186,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.1</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.2</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.1';
+var APP_VERSION='v1.2.2';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -1259,7 +1259,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.2.1 -->
+<!-- PopMash Support & Suggest popup v1.2.2 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1287,7 +1287,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.2.1', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.2.2', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
