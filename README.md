@@ -1,6 +1,6 @@
 # PopMash Kernal Blaster
 
-Arcade space shooter: popcorn aliens swoop into formation, dive at your ship, and the Boss Moth's tractor beam can capture your ship — shoot it down on a dive to rescue it and fly dual — rescue a captured dual pair for triple ships.
+Arcade space shooter: popcorn aliens swoop into formation, dive at your ship, and the Boss Moth's tractor beam can capture your ship — shoot it down on a dive to rescue it and fly dual — rescue a captured dual pair for triple, a captured triple trio for quad ships.
 
 - Play: https://kernalblaster.pages.dev/
 - Hub: https://popmash.pages.dev/
@@ -11,6 +11,7 @@ Arcade space shooter: popcorn aliens swoop into formation, dive at your ship, an
 - v1.0.6 — leaderboard fix: board now shows 🏅 Best score (seeded from the saved best, so an earlier 101,000 counts once opted in), loss points count, win records the moment the target is hit (exit/pause during the winner animation can't lose it), entry republishes on load/refresh so a failed publish self-heals, and the win/game-over screen prompts to opt in when not on the board.
 - v1.0.7 — 👆 Tap to start: Play/Resume/Play again land on a pulsing Tap to start screen (world frozen); the tap locks the screen (no jolt) and starts the 3·2·1 countdown. Pause/game over/win unlock; Keep going re-locks. Space/Enter also starts.
 - v1.0.8 — launch: generated POPMASH KERNAL BLASTER logo (popcorn alien formation + butter ship) in game/hub/icons/OG/social, hub card (12th game), counter app 15th site.
+- v1.1.4 — 🚀🚀🚀🚀 **Triple/quad only via diving-abductor rescue**: drops cap at dual; shoot down the diving Boss Moth with your captured ship(s) attached and they spin down and attach (dual pair = triple, triple trio = quad max). Non-diving abductor kill loses captured ships.
 - v1.1.3 — 🚀🚀🚀 **Triple shooter locked to captor rescue** (Gregory Dec 25, 2026): extra-ship drops cap at dual (+500 if already dual/triple); triple only unlocks by shooting down the Boss Moth carrying your captured dual pair beside it, mid-dive. Captor now ringed green with a RESCUE label.
 - v1.1.2 — 🥇🥈🥉 **Leaderboard medals** (Gregory Dec 25, 2026) — 1st 🥇 + 👑 crown beside the name, 2nd 🥈, 3rd 🥉, everyone else 🏆.
 - v1.1.1 — 🏆 Leaderboard win prompt (Gregory Dec 25, 2026): hitting the target score asks “Save your score to the leaderboard?” Yes → fill in your username (prefilled), saves/opt-ins and shows on the board; No → nothing published for that win, even if already opted in. Asked every win, no duplicates; leaving before answering asks again next visit.

@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PopMash Kernal Blaster — Popcorn Aliens!</title>
-<meta name="description" content="Free arcade space shooter in your browser: blast popcorn aliens, dodge diving kernals, rescue captured ships to fly triple, catch power-up drops, and face a Mega Boss every 10 stages. No download.">
+<meta name="description" content="Free arcade space shooter in your browser: blast popcorn aliens, dodge diving kernals, rescue captured ships to fly triple or quad, catch power-up drops, and face a Mega Boss every 10 stages. No download.">
 <meta name="theme-color" content="#070818">
 <link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="manifest" href="manifest.json">
 <meta property="og:type" content="website"><meta property="og:title" content="PopMash Kernal Blaster — Popcorn Aliens!">
@@ -80,13 +80,13 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <header><img id="gameLogo" src="logo.svg" width="512" height="512" decoding="async" alt="PopMash Kernal Blaster logo — popcorn spaceship blasting popcorn aliens"><h1>🍿 KERNAL BLASTER 👽</h1><div class="tag">Popcorn aliens. Butter blaster. Don't get captured!</div></header>
 
 <section id="home" class="card center">
-<p class="muted">The popcorn aliens swoop in and line up — then dive at your ship! Blast them with your 🧈 butter blaster. Watch the big 👽 Boss Moth: its tractor beam can capture your ship. Shoot it down mid-dive to rescue your ship and add it as another shooter — rescue a captured dual pair for <b>triple</b> ships! Every 10th stage a 👑 Mega Boss arrives with more health each time.</p>
+<p class="muted">The popcorn aliens swoop in and line up — then dive at your ship! Blast them with your 🧈 butter blaster. Watch the big 👽 Boss Moth: its tractor beam can capture your ship. Shoot it down <b>while it dives</b> with your ship attached: the rescued ship spins down and attaches to yours — rescue a captured dual pair for <b>triple</b>, a captured triple trio for <b>quad</b> ships! Every 10th stage a 👑 Mega Boss arrives with more health each time.</p>
 <div class="legend" aria-label="Enemy legend">
 <span class="li">🐝 Bee Kernal · 50 / dive 100</span>
 <span class="li">🦋 Butter Moth · 80 / dive 160</span>
 <span class="li">👽 Boss Moth · 150 / dive 400</span>
 <span class="li">👑 Mega Boss · every 10 stages</span>
-<span class="li">🧈 Butter drop = power-up · rescue up to 🚀🚀🚀</span>
+<span class="li">🧈 Butter drop = power-up · rescue up to 🚀🚀🚀🚀</span>
 </div>
 <div class="lbl">DIFFICULTY</div>
 <div class="modes" role="group" aria-label="Difficulty">
@@ -110,7 +110,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <ul style="margin:10px 0 0 18px;padding:0;line-height:1.55">
 <li>👆 Drag on the board to move — your ship fires while you touch. Or hold ◀ ▶ and 🧈 FIRE. ⌨️ Arrows / A D move, Space fires, P pauses.</li>
 <li>Aliens are worth double while diving. Boss Moths take 2 hits — blue first, then red.</li>
-<li>👽 Tractor beam: it grabs your ship — or both ships if you fly dual — and they ride beside the boss. Shoot that boss while it dives to rescue them: single rescue = dual ships. <b>Triple ships only unlock by rescuing a captured dual pair</b> — drops can't make triple. Getting captured costs a heart.</li>
+<li>👽 Tractor beam: it grabs your ship(s) — single, dual pair, or triple trio — and they ride beside the boss. Shoot that abductor down <b>while it is diving</b> and the rescued ship(s) spin down and attach to your ship: single rescue = dual, dual pair = <b>triple</b>, triple trio = <b>quad</b> (max). <b>Triple/quad only unlock this way</b> — drops can't make them, and shooting the abductor when it isn't diving loses the captured ship(s). Getting captured costs a heart.</li>
 <li>🧈 Butter power-up drops: ⚡ rapid fire · 🛡️ shield · ❤️ extra heart · 🚀 extra ship (up to dual) · 💣 butter bomb. Boss Moths always drop one!</li>
 <li>👑 Every 10th stage is a Mega Boss stage — one huge alien with a health bar (more health every time), swoops and escort kernals. Beat it for a big score and double drops!</li>
 <li>Every 4th stage is a ⭐ Challenging Stage — aliens just swoop through. Hit them all for a big bonus!</li>
@@ -158,12 +158,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.3</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.4</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.3';
+var APP_VERSION='v1.1.4';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -190,7 +190,7 @@ function isBossStage(stage){return stage%10===0}
 function isChallenge(stage){return stage%4===0&&!isBossStage(stage)}
 function bossHp(stage){return 30+(stage/10-1)*20}
 function bossScore(stage){return 3000+stage*200}
-function shipOffsets(n){return n>=3?[-34,0,34]:n===2?[-18,18]:[0]}
+function shipOffsets(n){return n>=4?[-51,-17,17,51]:n===3?[-34,0,34]:n===2?[-18,18]:[0]}
 function stageSpeed(stage,diff){return DIFFS[diff].speed*(1+Math.min(1.5,(stage-1)*0.15))}
 function extraLifeAt(score){return Math.floor(score/20000)}
 //CORE END
@@ -218,7 +218,7 @@ function sfx(kind){try{
 function newGame(resume){
  var d=DIFFS[prefs.diff];
  G={score:resume?resume.score:0,lives:resume?Math.max(1,resume.lives):d.lives,stage:resume?resume.stage:1,
-  enemies:[],bullets:[],ebullets:[],parts:[],drops:[],floats:[],
+  enemies:[],bullets:[],ebullets:[],parts:[],drops:[],floats:[],rescues:[],
   player:{x:W/2,y:H-56,alive:true,invuln:0,ships:1,shield:false,rapid:0,fireCd:0,captured:false},
   capturedBy:null,diveTimer:2.2,beamTimer:9,escortTimer:5,spawnQueue:[],spawnTimer:0,shots:0,hits:0,
   extraGiven:extraLifeAt(resume?resume.score:0),challengeHits:0,challengeTotal:0,time:0,id:'blaster-'+Date.now(),
@@ -274,7 +274,7 @@ function syncHud(){
  $('bestPill').textContent='🏅 Best '+Math.max(best,G.score).toLocaleString();
  var wp=$('winPill');if(wp)wp.textContent='🏆 '+Math.min(G.score,winTarget(prefs.diff)).toLocaleString()+' / '+winTarget(prefs.diff).toLocaleString();
  var p=G.player,tags=[];
- if(p.ships>=3)tags.push('🚀🚀🚀 TRIPLE');else if(p.ships===2)tags.push('🚀🚀 DUAL');if(p.shield)tags.push('🛡️');if(p.rapid>0)tags.push('⚡ '+Math.ceil(p.rapid)+'s');
+ if(p.ships>=4)tags.push('🚀🚀🚀🚀 QUAD');else if(p.ships===3)tags.push('🚀🚀🚀 TRIPLE');else if(p.ships===2)tags.push('🚀🚀 DUAL');if(p.shield)tags.push('🛡️');if(p.rapid>0)tags.push('⚡ '+Math.ceil(p.rapid)+'s');
  if(G.capturedBy)tags.push('👽 ship captured!');
  var pp=$('powPill');pp.textContent=tags.join(' · ');pp.classList.toggle('hidden',!tags.length);
  $('bestLine').textContent=best>0?'🏅 Best score: '+best.toLocaleString():'';
@@ -306,10 +306,12 @@ function killEnemy(e,byBullet){
  sfx('hit');
  if(e.hasCaptured){
   G.capturedBy=null;
-  if(diving&&G.player.alive){G.player.ships=Math.min(3,G.player.ships+(e.capturedShips||1));
-   setStatus('🚀'.repeat(G.player.ships)+' RESCUED! Now flying '+G.player.ships+' ship'+(G.player.ships>1?'s':'')+'!');
-   floatText(G.player.x,G.player.y-50,'RESCUED!','#3dff8e');sfx('power')}
-  else setStatus('💥 Your captured ship was lost…');
+  if(byBullet&&e.state==='dive'&&G.player.alive){
+   // Only a DIVING abductor shot down frees the ship(s): they spin down and attach.
+   G.rescues.push({x:e.x,y:e.y,t:0,count:e.capturedShips||1});
+   setStatus('🚀 RESCUED! Your ship is spinning down to attach!');
+   floatText(e.x,e.y-40,'RESCUED!','#3dff8e');sfx('power')}
+  else setStatus('💥 Your captured ship was lost — rescue only works on a diving abductor…');
  }
  if(byBullet&&!isChallenge(G.stage)&&!G.bombing){
   if(e.type==='mega'){spawnDrop(e.x-26,e.y,'heart');spawnDrop(e.x+26,e.y);
@@ -339,7 +341,7 @@ function captureShip(e){
  G.lives--;p.ships=1;p.rapid=0;
  if(G.lives<=0){gameOver();return}
  p.alive=false;p.respawn=1.4;p.x=W/2;
- setStatus(e.capturedShips>1?'👽 BOTH SHIPS CAPTURED! Rescue them mid-dive for TRIPLE ships!':'👽 CAPTURED! Shoot that boss on a dive to rescue your ship!');
+ setStatus(e.capturedShips>=3?'👽 ALL 3 SHIPS CAPTURED! Shoot the abductor mid-dive — rescue = QUAD ships!':e.capturedShips===2?'👽 BOTH SHIPS CAPTURED! Shoot the abductor mid-dive — rescue = TRIPLE ships!':'👽 CAPTURED! Shoot that boss on a dive to rescue your ship!');
  syncHud();
 }
 function confetti(n){var cols=['#ffd23c','#ff2d96','#00dcff','#3dff8e','#a06bff','#ffffff'];
@@ -403,7 +405,7 @@ function update(dt){
   if(keys.right||touch.right)mv+=1;
   p.x+=mv*340*dt;
   if(touch.dragX!==null)p.x+=(touch.dragX-p.x)*Math.min(1,dt*18);
-  var halfW=p.ships>=3?54:p.ships===2?38:24;p.x=Math.max(halfW,Math.min(W-halfW,p.x));
+  var halfW=p.ships>=4?72:p.ships===3?54:p.ships===2?38:24;p.x=Math.max(halfW,Math.min(W-halfW,p.x));
   p.fireCd-=dt;
   if((keys.fire||touch.fire||touch.dragX!==null)&&p.fireCd<=0){fire();p.fireCd=p.rapid>0?0.13:0.24}
   if(p.invuln>0)p.invuln-=dt;
@@ -419,7 +421,7 @@ function update(dt){
   G.beamTimer-=dt;
   if(G.beamTimer<=0){
    var bosses=formed.filter(function(e){return e.type==='boss'});
-   if(bosses.length&&p.alive&&p.ships<3&&!G.capturedBy){startBeam(bosses[0]);setStatus('👽 TRACTOR BEAM! Move out of the light!');sfx('beam')}
+   if(bosses.length&&p.alive&&p.ships<4&&!G.capturedBy){startBeam(bosses[0]);setStatus('👽 TRACTOR BEAM! Move out of the light!');sfx('beam')}
    G.beamTimer=11+Math.random()*8;
   }
  }
@@ -482,7 +484,7 @@ function update(dt){
    if(Math.abs(e.x-s3.x)<8&&Math.abs(e.y-s3.y)<8)e.state='form'}
   // collide player
   if(p.alive&&p.invuln<=0&&e.state!=='enter'){
-   var rr=TYPES[e.type].r+(p.ships>=3?40:p.ships===2?26:17);
+   var rr=TYPES[e.type].r+(p.ships>=4?56:p.ships===3?40:p.ships===2?26:17);
    if(Math.abs(e.x-p.x)<rr&&Math.abs(e.y-p.y)<rr){if(e.type!=='mega')killEnemy(e,false);playerHit(false)}
   }
  });
@@ -503,18 +505,18 @@ function update(dt){
  G.ebullets=G.ebullets.filter(function(b){return b.y<H+20&&b.x>-20&&b.x<W+20});
  if(p.alive&&p.invuln<=0){
   for(var i=G.ebullets.length-1;i>=0;i--){var eb=G.ebullets[i];
-   if(Math.abs(eb.x-p.x)<(p.ships>=3?44:p.ships===2?30:17)&&Math.abs(eb.y-p.y)<18){G.ebullets.splice(i,1);playerHit(false);break}}
+   if(Math.abs(eb.x-p.x)<(p.ships>=4?60:p.ships===3?44:p.ships===2?30:17)&&Math.abs(eb.y-p.y)<18){G.ebullets.splice(i,1);playerHit(false);break}}
  }
  // drops
  G.drops.forEach(function(d){d.y+=d.vy*dt;d.x+=Math.sin(G.time*4+d.y*0.05)*22*dt});
  G.drops=G.drops.filter(function(d){
   if(d.y>H+24)return false;
-  if(p.alive&&Math.abs(d.x-p.x)<(p.ships>=3?52:p.ships===2?38:28)&&Math.abs(d.y-p.y)<28){
+  if(p.alive&&Math.abs(d.x-p.x)<(p.ships>=4?68:p.ships===3?52:p.ships===2?38:28)&&Math.abs(d.y-p.y)<28){
    if(d.kind==='rapid'){p.rapid=12;setStatus('⚡ RAPID FIRE! 12 seconds!')}
    if(d.kind==='shield'){p.shield=true;setStatus('🛡️ Shield up!')}
    if(d.kind==='heart'){G.lives++;setStatus('❤️ Extra heart!')}
    if(d.kind==='ship'){if(p.ships<2){p.ships++;setStatus('🚀🚀 EXTRA SHIP! Now flying dual!')}
-    else{addScore(500,p.x,p.y-40);setStatus(p.ships>=3?'🚀🚀🚀 Already triple — +500!':'🚀🚀 Dual max from drops — +500! Triple = rescue a captured dual pair!')}}
+    else{addScore(500,p.x,p.y-40);setStatus(p.ships>=4?'🚀🚀🚀🚀 Already quad — +500!':p.ships===3?'🚀🚀🚀 Already triple — +500! Quad = rescue a captured triple trio mid-dive!':'🚀🚀 Dual max from drops — +500! Triple/quad = rescue captured ships mid-dive!')}}
    if(d.kind==='bomb'){G.bombing=true;var bombed=0;
     G.enemies.slice().forEach(function(en){if(en.type==='mega'){en.hp-=5;bombed++;
       if(en.hp<=0)killEnemy(en,true)}
@@ -522,6 +524,17 @@ function update(dt){
     G.enemies=G.enemies.filter(function(en){return !en.dead});G.bombing=false;
     burst(p.x,p.y-120,'#ffd23c',60);setStatus('💣 BUTTER BOMB! '+bombed+' aliens blasted!')}
    sfx('power');syncHud();return false}
+  return true});
+ // rescued ships spin down and attach to the existing ship(s)
+ G.rescues=G.rescues.filter(function(r){
+  r.t+=dt/0.95;
+  if(r.t>=1){
+   if(!p.alive)return true; // wait for respawn, then attach
+   p.ships=Math.min(4,p.ships+r.count);
+   var nm=p.ships>=4?'QUAD':p.ships===3?'TRIPLE':p.ships===2?'DUAL':'SINGLE';
+   setStatus('🚀'.repeat(p.ships)+' ATTACHED! Now flying '+nm+'!');
+   floatText(p.x,p.y-54,nm+'!','#3dff8e');burst(p.x,p.y-10,'#3dff8e',22);sfx('power');syncHud();
+   return false}
   return true});
  G.parts.forEach(function(q){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=160*dt;q.life-=dt});
  G.parts=G.parts.filter(function(q){return q.life>0});
@@ -598,7 +611,7 @@ function drawEnemy(e){
   ctx.beginPath();ctx.roundRect(-gw/2,gy,gw,gh,3);ctx.fill();ctx.stroke();
   ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(0,gy+gh+3,e.type==='mega'?5:3.4,0,6.29);ctx.fill()}
  ctx.restore();
- if(e.hasCaptured){var pu=1+Math.sin(Date.now()/180)*0.08;ctx.save();ctx.strokeStyle='#3dff8e';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.ellipse(e.x,e.y+4,(e.capturedShips>1?58:46)*pu,34*pu,0,0,6.29);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#3dff8e';ctx.font='900 11px system-ui';ctx.textAlign='center';ctx.fillText(e.capturedShips>1?'🚀🚀 RESCUE = TRIPLE!':'🚀 RESCUE!',e.x,e.y-38);ctx.restore();drawShip(e.x+34,e.y+6,0.62,prefs.color,true);if(e.capturedShips>1)drawShip(e.x-34,e.y+6,0.62,prefs.color,true)}
+ if(e.hasCaptured){var pu=1+Math.sin(Date.now()/180)*0.08;ctx.save();ctx.strokeStyle='#3dff8e';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.ellipse(e.x,e.y+4,(e.capturedShips>=3?72:e.capturedShips===2?58:46)*pu,34*pu,0,0,6.29);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#3dff8e';ctx.font='900 11px system-ui';ctx.textAlign='center';ctx.fillText(e.state==='dive'?(e.capturedShips>=3?'🚀🚀🚀 RESCUE = QUAD!':e.capturedShips===2?'🚀🚀 RESCUE = TRIPLE!':'🚀 RESCUE!'):'👽 WAIT FOR THE DIVE!',e.x,e.y-38);ctx.restore();shipOffsets(e.capturedShips||1).forEach(function(o){drawShip(e.x+o*0.85,e.y+8,0.55,prefs.color,true)})}
  if(e.type==='mega'){var bw=170,bx=Math.max(8,Math.min(W-bw-8,e.x-bw/2)),by=e.y+58;
   ctx.fillStyle='rgba(0,0,0,.65)';ctx.beginPath();ctx.roundRect(bx,by,bw,18,9);ctx.fill();
   ctx.fillStyle=e.hp<=e.maxHp/3?'#ff2d55':'#ff2d96';
@@ -647,10 +660,22 @@ function draw(){
  });
  var p=G.player;
  if(p.alive&&!(p.invuln>0&&Math.floor(G.time*12)%2===0)){
-  shipOffsets(p.ships).forEach(function(o){drawShip(p.x+o,p.y,p.ships>1?0.92:1.05,prefs.color,false)});
+  shipOffsets(p.ships).forEach(function(o){drawShip(p.x+o,p.y,p.ships>=4?0.85:p.ships>1?0.92:1.05,prefs.color,false)});
   if(p.shield){ctx.strokeStyle='rgba(0,220,255,.85)';ctx.lineWidth=2.5;
-   ctx.beginPath();ctx.arc(p.x,p.y,p.ships>=3?68:p.ships===2?52:38,0,6.29);ctx.stroke()}
+   ctx.beginPath();ctx.arc(p.x,p.y,p.ships>=4?84:p.ships===3?68:p.ships===2?52:38,0,6.29);ctx.stroke()}
  }
+ // rescued ship(s) spinning down to attach
+ (G.rescues||[]).forEach(function(r){
+  var t=Math.min(1,r.t),ease=t*t*(3-2*t);
+  var tx=p.x,ty=p.y;
+  var cx=r.x+(tx-r.x)*ease+Math.sin(t*12.56)*46*(1-t);
+  var cy=r.y+(ty-r.y)*ease;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(t*12.56);ctx.translate(-cx,-cy);
+  shipOffsets(r.count).forEach(function(o){drawShip(cx+o*0.8,cy,0.8,prefs.color,false)});
+  ctx.restore();
+  ctx.strokeStyle='rgba(61,255,142,.8)';ctx.lineWidth=2;ctx.setLineDash([6,6]);
+  ctx.beginPath();ctx.arc(cx,cy,34,0,6.29);ctx.stroke();ctx.setLineDash([]);
+ });
  G.parts.forEach(function(q){ctx.globalAlpha=Math.max(0,q.life*1.6);ctx.fillStyle=q.color;
   ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.29);ctx.fill()});
  ctx.globalAlpha=1;
@@ -671,7 +696,7 @@ function loop(ts){
  if(phase==='playing')update(dt);
  else{stars.forEach(function(s){s.y+=s.v*dt;if(s.y>H){s.y=-2;s.x=Math.random()*W}});
   if(G&&(phase==='won'||phase==='over')){
-   G.parts.forEach(function(q){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=160*dt;q.life-=dt});
+G.parts.forEach(function(q){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=160*dt;q.life-=dt});
    G.parts=G.parts.filter(function(q){return q.life>0});
    G.floats.forEach(function(f){f.y-=42*dt;f.life-=dt});
    G.floats=G.floats.filter(function(f){return f.life>0});
@@ -1169,7 +1194,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.1.3 -->
+<!-- PopMash Support & Suggest popup v1.1.4 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1197,7 +1222,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.1.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.1.4', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1336,7 +1361,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — the screen locks, countdown, then go.", "Lock screen button for stable gameplay. Double-tap to unlock."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship, or both if you fly dual. Shoot that boss mid-dive to rescue them. Triple ships only unlock by rescuing a captured dual pair — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Exit saves your run.", "Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-blaster", "name": "Kernal Blaster", "slides": [["👋 Welcome to Kernal Blaster", ["Popcorn aliens are invading! Blast them with your butter blaster.", "They swoop in, line up, then dive right at your ship."]], ["🎮 How to Play", ["Drag on the board to move — your ship fires while you touch.", "Or hold the left and right buttons and FIRE. Arrow keys and Space work too.", "Tap to start — the screen locks, countdown, then go.", "Lock screen button for stable gameplay. Double-tap to unlock."]], ["📖 Rules", ["Bee Kernal 50 points, Butter Moth 80, Boss Moth 150. Double while diving!", "Boss Moths take 2 hits. Blue first, then red.", "The Boss tractor beam grabs your ship(s). Shoot the abductor down while it dives and the rescued ship spins down and attaches to yours: dual pair rescue = triple, triple trio rescue = quad. Triple/quad only unlock that way — drops stop at dual.", "Catch butter power-up drops: rapid fire, shield, extra heart, extra ship up to dual, or a butter bomb."]], ["⭐ Good to Know", ["Every 4th stage is a Challenging Stage. Hit them all for a big bonus!", "Every stage is faster than the last. Every 10th stage is a Mega Boss with more health each time. Extra heart every 20,000 points. Exit saves your run.", "Tap Welcome and Rules to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
