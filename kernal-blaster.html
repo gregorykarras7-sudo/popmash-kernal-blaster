@@ -108,7 +108,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
 <p><button class="btn small gold" type="button" onclick="if(window.PMWelcome)PMWelcome.open()">👋 Welcome &amp; Rules</button></p>
 <ul style="margin:10px 0 0 18px;padding:0;line-height:1.55">
-<li>👆 Drag on the board to move — your ship fires while you touch. Or hold ◀ ▶ and 🧈 FIRE. ⌨️ Arrows / A D move, Space fires, P pauses.</li>
+<li>👆 Drag on the board to move — your ship fires while you touch. Or hold ◀ ▶ and 🧈 FIRE. ⌨️ Arrows / A D move, Space fires, P pauses. Double-tap board pauses/unlocks; double-tap again resumes. Screen stays awake while playing.</li>
 <li>Aliens are worth double while diving. Boss Moths take 2 hits — blue first, then red.</li>
 <li>👽 Tractor beam: it grabs your ship(s) — single, dual pair, or triple trio — and they ride beside the boss. Shoot that abductor down <b>while it is diving</b> and the rescued ship(s) spin down and attach to your ship: single rescue = dual, dual pair = <b>triple</b>, triple trio = <b>quad</b> (max). <b>Triple/quad only unlock this way</b> — drops can't make them, and shooting the abductor when it isn't diving loses the captured ship(s). Getting captured costs a heart.</li>
 <li>🧈 Butter power-up drops: ⚡ rapid fire · 🛡️ shield · ❤️ extra heart · 🚀 extra ship (up to dual) · 💣 butter bomb. Boss Moths always drop one!</li>
@@ -158,12 +158,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.4</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.5</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.4';
+var APP_VERSION='v1.1.5';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -758,7 +758,7 @@ function loadSave(){try{return JSON.parse(localStorage.getItem('popmash_blaster_
 function pauseGame(){
  if(phase!=='playing')return;
  phase='paused';setLock(false);saveRun();
- showOverlay('⏸️ Paused','⭐ '+G.score.toLocaleString()+' / 🏆 '+winTarget(prefs.diff).toLocaleString()+' · Stage '+G.stage,'▶ Keep going',true);
+ showOverlay('⏸️ Paused','⭐ '+G.score.toLocaleString()+' / 🏆 '+winTarget(prefs.diff).toLocaleString()+' · Stage '+G.stage,'▶ Keep going',true);$('ovText').innerHTML+='<br>👆👆 Double-tap to resume';
 }
 function startRun(resume){
  if(resume&&resume.diff){prefs.diff=resume.diff;savePrefs()}
@@ -804,6 +804,16 @@ $('ovMain').onclick=function(){
 };
 $('ovExit').onclick=exitToMain;
 $('pauseBtn').onclick=function(){if(phase==='playing')pauseGame();else if(phase==='paused')resumeGame()};
+(function(){var lastTap=0,lastX=0,lastY=0;
+ function dblTap(e){var now=Date.now(),x=e.clientX||0,y=e.clientY||0;
+  if(now-lastTap<380&&Math.abs(x-lastX)<60&&Math.abs(y-lastY)<60){lastTap=0;
+   if(phase==='playing'){pauseGame();setStatus('⏸️ Paused — double-tap to resume')}
+   else if(phase==='paused'){resumeGame();setStatus('🔒 Screen locked — double-tap to pause')}
+   return}
+  lastTap=now;lastX=x;lastY=y}
+ canvas.addEventListener('pointerdown',dblTap);
+ $('overlay').addEventListener('pointerdown',function(e){if(phase==='paused')dblTap(e)});
+})();
 $('exitMainBtn').onclick=exitToMain;
 $('homeBtn').onclick=exitToMain;
 $('newBtn').onclick=function(){clearSave();startRun(null)};
@@ -836,14 +846,16 @@ function applySize(){$('boardWrap').style.setProperty('--boardScale',prefs.size/
  $('sizeLock').setAttribute('aria-pressed',prefs.sizeLocked?'true':'false')}
 $('sizeRange').addEventListener('input',function(){prefs.size=+$('sizeRange').value;savePrefs();applySize()});
 $('sizeLock').addEventListener('click',function(){prefs.sizeLocked=!prefs.sizeLocked;savePrefs();applySize()});
-var wakeLock=null;
-function requestWake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wakeLock=w}).catch(function(){})}catch(e){}}
+var wakeLock=null,wakeWanted=false;
+function requestWake(){wakeWanted=true;if(document.hidden||wakeLock)return;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wakeLock=w;w.addEventListener&&w.addEventListener('release',function(){if(wakeLock===w)wakeLock=null;if(wakeWanted&&(phase==='playing'||phase==='counting'||screenLocked))setTimeout(requestWake,300)})}).catch(function(){})}catch(e){}}
+function releaseWake(){wakeWanted=false;if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}}
+setInterval(function(){if((phase==='playing'||phase==='counting')&&!document.hidden)requestWake()},10000);
 var screenLocked=false;
 function setLock(on){
  screenLocked=on;document.body.classList.toggle('screen-locked',on);
  $('lockBtn').textContent=on?'🔒 Screen locked':'🔓 Screen lock';
  $('lockBtn').setAttribute('aria-pressed',on?'true':'false');
- if(on)requestWake();else if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
+ if(on||phase==='playing'||phase==='counting')requestWake();else releaseWake()
 }
 (function(){var btn=$('lockBtn'),sy=0,lastTap=0;
  btn.addEventListener('pointerdown',function(e){sy=window.scrollY;e.preventDefault()});
@@ -857,7 +869,7 @@ function setLock(on){
 })();
 document.addEventListener('visibilitychange',function(){
  if(document.hidden){if(phase==='playing'){pauseGame()}saveRun()}
- else if(screenLocked)requestWake();
+ else if(screenLocked||phase==='playing'||phase==='counting')requestWake();
 });
 window.addEventListener('beforeunload',saveRun);
 $('shareBtn').onclick=function(){var url='https://kernalblaster.pages.dev/?src=share';
@@ -1194,7 +1206,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.1.4 -->
+<!-- PopMash Support & Suggest popup v1.1.5 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1222,7 +1234,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.1.4', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.1.5', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
