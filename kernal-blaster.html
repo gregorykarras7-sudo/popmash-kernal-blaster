@@ -62,7 +62,7 @@ canvas#board{display:block;width:100%;aspect-ratio:3/4;border-radius:18px;border
 .sizebar input[type=range]{flex:1;min-width:70px;height:32px;accent-color:var(--gold);cursor:pointer}
 .touchpad{display:flex;justify-content:space-between;align-items:center;max-width:480px;margin:12px auto 2px;gap:10px;user-select:none;-webkit-user-select:none}
 .touchpad button{flex:1;height:74px;font-size:30px;border-radius:20px;border:2px solid var(--line);background:rgba(255,255,255,.1);color:var(--text);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
-.touchpad button:active{background:var(--gold);color:#070818}
+.touchpad button:active,.touchpad button.held{background:var(--gold);color:#070818}
 #fireBtn{flex:1.3;background:linear-gradient(160deg,#ffe9a8,var(--gold));color:#070818;font-weight:900;font-size:22px}
 body.screen-locked{overscroll-behavior:none}
 body.screen-locked #game{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -158,12 +158,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.6</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.7</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.1.6';
+var APP_VERSION='v1.1.7';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -767,19 +767,23 @@ function startRun(resume){
 }
 function exitToMain(){saveRun();setLock(false);showHome()}
 // ---- controls ----
+var heldPointers={left:{},right:{},fire:{}};
 function bindHold(id,prop){
  var el=$(id);
- function on(e){e.preventDefault();touch[prop]=true}
- function off(e){if(e)e.preventDefault();touch[prop]=false}
+ function sync(){touch[prop]=Object.keys(heldPointers[prop]).length>0;el.classList.toggle('held',touch[prop])}
+ function on(e){e.preventDefault();heldPointers[prop][e.pointerId]=1;try{el.setPointerCapture(e.pointerId)}catch(err){}sync()}
+ function off(e){if(e)e.preventDefault();delete heldPointers[prop][e.pointerId];sync()}
  el.addEventListener('pointerdown',on);
- el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off);
+ el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);
  el.addEventListener('contextmenu',function(e){e.preventDefault()});
 }
 bindHold('leftBtn','left');bindHold('rightBtn','right');bindHold('fireBtn','fire');
 function canvasX(e){var r=canvas.getBoundingClientRect();return(e.clientX-r.left)/r.width*W}
-canvas.addEventListener('pointerdown',function(e){e.preventDefault();canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);touch.dragX=canvasX(e)});
-canvas.addEventListener('pointermove',function(e){if(touch.dragX!==null){e.preventDefault();touch.dragX=canvasX(e)}});
-['pointerup','pointercancel'].forEach(function(ev){canvas.addEventListener(ev,function(){touch.dragX=null})});
+var dragPointer=null;
+canvas.addEventListener('pointerdown',function(e){e.preventDefault();if(dragPointer!==null)return;dragPointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId)}catch(err){}touch.dragX=canvasX(e)});
+canvas.addEventListener('pointermove',function(e){if(e.pointerId===dragPointer&&touch.dragX!==null){e.preventDefault();touch.dragX=canvasX(e)}});
+['pointerup','pointercancel'].forEach(function(ev){canvas.addEventListener(ev,function(e){if(e.pointerId===dragPointer){dragPointer=null;touch.dragX=null}})});
+window.addEventListener('blur',function(){heldPointers={left:{},right:{},fire:{}};touch.left=touch.right=touch.fire=false;dragPointer=null;touch.dragX=null});
 canvas.addEventListener('contextmenu',function(e){e.preventDefault()});
 document.addEventListener('keydown',function(e){
  var tag=(e.target&&e.target.tagName)||'';
@@ -1206,7 +1210,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.1.6 -->
+<!-- PopMash Support & Suggest popup v1.1.7 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1234,7 +1238,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.1.6', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.1.7', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
