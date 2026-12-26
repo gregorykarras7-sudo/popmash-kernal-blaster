@@ -108,7 +108,8 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <span class="li">🔒 Endless: beat Easy+Medium+Hard</span></details><details><summary>🎮 CONTROLS</summary><span class="li">👆 Drag board to move + fire</span>
 <span class="li">◀ ▶ + 🧈 FIRE together</span>
 <span class="li">🚀 Ship speed dial in Settings · 50–250%</span>
-<span class="li">⌨️ Arrows / A D move · Space fire · P pause</span>
+<span class="li">🖱️ Mouse move · hold Space to shoot</span>
+<span class="li">⌨️ Arrows / A D move · P pause</span>
 <span class="li">👆👆 Double-tap board = pause / resume</span>
 <span class="li">🔓 Lock OFF default · pause menu lock · double-tap top button to unlock</span></details></div></details>
 <div class="lbl">DIFFICULTY</div>
@@ -135,7 +136,7 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
 <p><button class="btn small gold" type="button" onclick="if(window.PMWelcome)PMWelcome.open()">👋 Welcome &amp; Rules</button></p>
 <ul style="margin:10px 0 0 18px;padding:0;line-height:1.55">
-<li>👆 Drag on the board to move — your ship fires while you touch. Or hold ◀ ▶ and 🧈 FIRE. ⌨️ Arrows / A D move, Space fires, P pauses. Double-tap board pauses; double-tap again resumes. Screen stays awake while playing.</li>
+<li>👆 Drag on the board to move — your ship fires while you touch. Or hold ◀ ▶ and 🧈 FIRE. 🖱️ Desktop: move mouse to steer, hold Space to shoot. ⌨️ Arrows / A D also move, P pauses. Double-tap board pauses; double-tap again resumes. Screen stays awake while playing.</li>
 <li>Aliens are worth double while diving. Boss Moths take 2 hits — blue first, then red.</li>
 <li>👽 Tractor beam: it grabs your ship(s) — single, dual pair, or triple trio — and they ride beside the boss. Shoot that abductor down <b>while it is diving</b> and the rescued ship(s) spin down and attach to your ship: single rescue = dual, dual pair = <b>triple</b>, triple trio = <b>quad</b> (max). <b>Triple/quad only unlock this way</b> — drops can't make them, and shooting the abductor when it isn't diving loses the captured ship(s). Getting captured costs a heart.</li>
 <li>🧈 Butter power-up drops: ⚡ rapid fire (3 shots per ship) · 🛡️ shield (bank 1 spare) · ❤️ extra heart · 🚀 extra ship (up to dual) · 💣 butter bomb. Fewer drops on Medium, even fewer on Hard. Lives total max (starting hearts + reserve): Easy 6, Medium 4, Hard 2, Endless 2.</li>
@@ -187,12 +188,12 @@ body.screen-locked #game .touchpad button{touch-action:none}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.1</span></p>
+<p style="margin-top:10px">PopMash Kernal Blaster · a <a href="https://popmash.pages.dev/?src=kernalblaster">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.2</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.1';
+var APP_VERSION='v1.3.2';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=480,H=640;
@@ -242,7 +243,7 @@ function saveWins(){try{localStorage.setItem('popmash_blaster_wins_v1',JSON.stri
 prefs.shipSpeed=Math.max(50,Math.min(250,+prefs.shipSpeed||100));
 if(prefs.diff==='endless'&&!endlessUnlocked(wins))prefs.diff='medium';if(!DIFFS[prefs.diff])prefs.diff='medium';
 var SHIP_COLORS=['#00dcff','#ffd23c','#ff2d96','#3dff8e','#a06bff','#ff7a1a','#ffffff','#ff2d55'];
-var G=null,phase='home',raf=null,lastTs=0,keys={},touch={left:false,right:false,fire:false,dragX:null};
+var G=null,phase='home',raf=null,lastTs=0,keys={},touch={left:false,right:false,fire:false,dragX:null,mouseX:null};
 var stars=[];for(var si=0;si<110;si++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.8+0.4,v:14+Math.random()*46});
 var actx=null;
 function sfx(kind){try{
@@ -455,7 +456,7 @@ function update(dt){
   if(keys.left||touch.left)mv-=1;
   if(keys.right||touch.right)mv+=1;
   p.x+=mv*340*(prefs.shipSpeed/100)*dt;
-  if(touch.dragX!==null)p.x+=(touch.dragX-p.x)*Math.min(1,dt*18*(prefs.shipSpeed/100));
+  var moveTarget=touch.dragX!==null?touch.dragX:touch.mouseX;if(moveTarget!==null)p.x+=(moveTarget-p.x)*Math.min(1,dt*18*(prefs.shipSpeed/100));
   var halfW=p.ships>=4?72:p.ships===3?54:p.ships===2?38:24;p.x=Math.max(halfW,Math.min(W-halfW,p.x));
   p.fireCd-=dt;
   if((keys.fire||touch.fire||touch.dragX!==null)&&p.fireCd<=0){fire();p.fireCd=p.rapid>0?0.07:0.24}
@@ -843,10 +844,11 @@ function bindHold(id,prop){
 bindHold('leftBtn','left');bindHold('rightBtn','right');bindHold('fireBtn','fire');
 function canvasX(e){var r=canvas.getBoundingClientRect();return(e.clientX-r.left)/r.width*W}
 var dragPointer=null;
-canvas.addEventListener('pointerdown',function(e){e.preventDefault();if(dragPointer!==null)return;dragPointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId)}catch(err){}touch.dragX=canvasX(e)});
-canvas.addEventListener('pointermove',function(e){if(e.pointerId===dragPointer&&touch.dragX!==null){e.preventDefault();touch.dragX=canvasX(e)}});
+canvas.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'){touch.mouseX=canvasX(e);return}e.preventDefault();if(dragPointer!==null)return;dragPointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId)}catch(err){}touch.dragX=canvasX(e)});
+canvas.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){touch.mouseX=canvasX(e);return}if(e.pointerId===dragPointer&&touch.dragX!==null){e.preventDefault();touch.dragX=canvasX(e)}});
+canvas.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')touch.mouseX=null});
 ['pointerup','pointercancel'].forEach(function(ev){canvas.addEventListener(ev,function(e){if(e.pointerId===dragPointer){dragPointer=null;touch.dragX=null}})});
-window.addEventListener('blur',function(){heldPointers={left:{},right:{},fire:{}};touch.left=touch.right=touch.fire=false;dragPointer=null;touch.dragX=null});
+window.addEventListener('blur',function(){heldPointers={left:{},right:{},fire:{}};touch.left=touch.right=touch.fire=false;dragPointer=null;touch.dragX=null;touch.mouseX=null;keys={}});
 canvas.addEventListener('contextmenu',function(e){e.preventDefault()});
 document.addEventListener('keydown',function(e){
  var tag=(e.target&&e.target.tagName)||'';
@@ -1289,7 +1291,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.3.1 -->
+<!-- PopMash Support & Suggest popup v1.3.2 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1317,7 +1319,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Blaster', VER='v1.3.1', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Blaster', VER='v1.3.2', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
