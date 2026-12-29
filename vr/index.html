@@ -17,7 +17,7 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Blaster</a><div id="ver">VR v1.0.0</div>
 <div id="ui"><h1>KERNAL BLASTER <span class="gold">VR</span></h1>
-<div class="sub">🚀 Aim your controller to steer the ship, hold the trigger to fire your 🧈 butter blaster. Popcorn aliens dive and shoot back — diving aliens are worth double!</div>
+<div class="sub">🚀 You are in the cockpit: thumbstick, lean or aim to slide sideways under the swarm, hold either trigger for dual butter blasters. Popcorn aliens dive and shoot back — diving aliens are worth double!</div>
 <div class="row"><button id="enter" disabled>Checking VR…</button><button id="play">▶ Play preview</button></div>
 <div id="status">Preview: move mouse / drag to steer + fire, or ◀ ▶ / A D + Space. On Quest, tap Enter VR.</div></div>
 <script type="module">
@@ -430,6 +430,8 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
       ['   ◀ Closer',()=>{panelD=Math.max(-.8,panelD-.1);applyPanel();drawMenu();}],
       ['   ▶ Farther',()=>{panelD=Math.min(1.2,panelD+.1);applyPanel();drawMenu();}],
       ['⌂ Reset panel height/distance',()=>{panelH=0;panelD=0;applyPanel();drawMenu();}],
+      ['🚀 Cockpit view on/off',()=>window.__blasterCockpit('cockpit')],
+      ['🛋 Reduce motion on/off',()=>window.__blasterCockpit('motion')],
       ['🔊 Sound: '+(soundOn?'ON':'OFF'),()=>{soundOn=!soundOn;
         localStorage.setItem(SK,soundOn?'1':'0');
         try{if(typeof AC!=='undefined'&&AC){soundOn?AC.resume():AC.suspend();}}catch(e){}
@@ -536,5 +538,72 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
        if(loco==='fly'&&Math.abs(ay)>.2)
          rig.position.y=Math.max(-.6,Math.min(1.4,rig.position.y-ay*.045));}
    }},50);
+})();
+/* ===== cockpit perspective: frame, dual blasters, comfort ===== */
+(function(){
+ let cockpitOn=localStorage.getItem('blaster-vr-cockpit')!=='0';
+ let reduceMotion=localStorage.getItem('blaster-vr-reduce-motion')==='1';
+ const cockpit=new THREE.Group();
+ const frameMat=new THREE.MeshStandardMaterial({color:0x1f2937,roughness:.35,metalness:.5});
+ const glowMat=new THREE.MeshBasicMaterial({color:0x00dcff});
+ const dash=new THREE.Mesh(new THREE.BoxGeometry(1.15,.3,.12),frameMat);
+ dash.position.set(0,-.52,-.85);dash.rotation.x=-.35;cockpit.add(dash);
+ const dashGlow=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,.02),glowMat);
+ dashGlow.position.set(0,-.42,-.9);dashGlow.rotation.x=-.35;cockpit.add(dashGlow);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.13,.7,14),
+  new THREE.MeshStandardMaterial({color:0xffd23c,roughness:.35,metalness:.3}));
+ nose.rotation.x=-Math.PI/2;nose.position.set(0,-.42,-1.25);cockpit.add(nose);
+ [-1,1].forEach(s=>{
+  const strut=new THREE.Mesh(new THREE.BoxGeometry(.055,1.05,.055),frameMat);
+  strut.position.set(s*.62,-.05,-.9);strut.rotation.z=s*.32;cockpit.add(strut);
+  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.55,12),
+   new THREE.MeshStandardMaterial({color:0x475569,roughness:.3,metalness:.6}));
+  barrel.rotation.x=Math.PI/2;barrel.position.set(s*.42,-.38,-1.05);cockpit.add(barrel);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),glowMat);
+  tip.position.set(s*.42,-.38,-1.34);cockpit.add(tip);
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(.55,.045,.3),
+   new THREE.MeshStandardMaterial({color:0xff2d96,roughness:.4}));
+  wing.position.set(s*.72,-.55,-.75);wing.rotation.z=s*-.18;cockpit.add(wing);});
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(.68,.035,10,32,Math.PI),frameMat);
+ arch.position.set(0,.02,-.92);cockpit.add(arch);
+ const cross=new THREE.Mesh(new THREE.RingGeometry(.035,.045,24),
+  new THREE.MeshBasicMaterial({color:0xffd23c,transparent:true,opacity:.9,depthTest:false}));
+ cross.position.set(0,.05,-1.6);cross.renderOrder=9;cockpit.add(cross);
+ camera.add(cockpit);
+ /* dual blasters: alternate barrels, slight offset converging on target line */
+ let barrelSide=1;const _fire=fire;
+ fire=function(){const before=bullets.length;_fire();
+  if(bullets.length>before){barrelSide*=-1;
+   bullets[bullets.length-1].position.x+=barrelSide*.18;}};
+ window.__blasterCockpit=(what)=>{
+  if(what==='cockpit'){cockpitOn=!cockpitOn;
+   localStorage.setItem('blaster-vr-cockpit',cockpitOn?'1':'0');}
+  if(what==='motion'){reduceMotion=!reduceMotion;
+   localStorage.setItem('blaster-vr-reduce-motion',reduceMotion?'1':'0');}
+  return{cockpitOn,reduceMotion};};
+ const ui=document.getElementById('ui');
+ [['🚀 Cockpit view on/off',()=>window.__blasterCockpit('cockpit')],
+  ['🛋 Reduce motion on/off',()=>window.__blasterCockpit('motion')]].forEach(([t,fn])=>{
+   const b=document.createElement('button');b.className='alt';b.textContent=t;
+   b.onclick=fn;if(ui)ui.appendChild(b);});
+ let leanBase=null;
+ setInterval(()=>{
+  cockpit.visible=cockpitOn;
+  ship.visible=cockpitOn?false:(invuln<=0||Math.floor(performance.now()/100)%2===0);
+  /* thumbstick sideways + lean */
+  const s=renderer.xr.getSession&&renderer.xr.getSession();
+  if(s&&state==='playing')for(const src of s.inputSources){
+   if(!src.gamepad)continue;
+   const ax=src.gamepad.axes.length>=4?src.gamepad.axes[2]:src.gamepad.axes[0]||0;
+   if(Math.abs(ax)>.18)shipTargetX=Math.max(-2.05,Math.min(2.05,shipTargetX+ax*.09));}
+  if(renderer.xr.isPresenting&&state==='playing'){
+   if(leanBase===null)leanBase=camera.position.x;
+   const lean=camera.position.x-leanBase;
+   if(Math.abs(lean)>.04)shipTargetX=Math.max(-2.05,Math.min(2.05,lean*4));}
+  /* camera rides in cockpit sideways under the swarm */
+  const follow=cockpitOn?(reduceMotion?.22:.55):0;
+  rig.position.x+=(shipX*follow-rig.position.x)*.12;
+  rig.rotation.z=reduceMotion||!cockpitOn?0:(shipTargetX-shipX)*-.05;
+ },50);
 })();
 </script></body></html>
