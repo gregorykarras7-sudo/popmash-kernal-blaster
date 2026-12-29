@@ -15,20 +15,20 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 #ver{position:fixed;top:14px;right:14px;z-index:6;opacity:.75;font-weight:800}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Blaster</a><div id="ver">VR v1.0.0</div>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Blaster</a><div id="ver">VR v1.1.0</div>
 <div id="ui"><h1>KERNAL BLASTER <span class="gold">VR</span></h1>
-<div class="sub">🚀 You are in the cockpit: thumbstick, lean or aim to slide sideways under the swarm, hold either trigger for dual butter blasters. Popcorn aliens dive and shoot back — diving aliens are worth double!</div>
+<div class="sub">🚀 You are in the cockpit: thumbstick or aim to slide sideways under the swarm, hold either trigger for dual butter blasters. Popcorn aliens dive and shoot back — diving aliens are worth double!</div>
 <div class="row"><button id="enter" disabled>Checking VR…</button><button id="play">▶ Play preview</button></div>
 <div id="status">Preview: move mouse / drag to steer + fire, or ◀ ▶ / A D + Space. On Quest, tap Enter VR.</div></div>
 <script type="module">
 import * as THREE from 'three';
 const statusEl=document.getElementById('status'),enter=document.getElementById('enter'),playBtn=document.getElementById('play');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
 document.getElementById('scene').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070818);scene.fog=new THREE.Fog(0x070818,10,28);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,120);
-const rig=new THREE.Group();rig.position.set(0,1.6,0);rig.add(camera);scene.add(rig);
+const rig=new THREE.Group();rig.add(camera);camera.position.y=1.6;scene.add(rig);
 scene.add(new THREE.HemisphereLight(0xffffff,0x221144,1.7));
 const glow=new THREE.PointLight(0xff5252,30,22);glow.position.set(0,3.6,-2);scene.add(glow);
 const cyan=new THREE.PointLight(0x00dcff,16,16);cyan.position.set(0,1.6,-4.5);scene.add(cyan);
@@ -58,7 +58,7 @@ const sign=textPanel(5.4,.95);sign.mesh.position.set(0,4.5,-5.6);scene.add(sign.
 const hud=textPanel(3.6,.78);hud.mesh.position.set(0,3.42,-4.3);scene.add(hud.mesh);
 const btn=textPanel(2.3,.72);btn.mesh.position.set(0,1.7,PZ+.25);btn.mesh.userData.isButton=true;scene.add(btn.mesh);
 let state='menu',score=0,lives=3,wave=1,best=+(localStorage.getItem('kernalblaster-vr-best')||0);
-let fireT=0,diveT=2.2,shotT=1.6,invuln=0,wavePause=0;
+let fireT=0,diveT=2.2,shotT=1.6,invuln=0,wavePause=0,waveBonus=false;
 function drawHud(msg){const x=hud.x,W=hud.c.width,H=hud.c.height;x.clearRect(0,0,W,H);
 x.fillStyle='rgba(8,8,42,.88)';x.strokeStyle='#00dcff';x.lineWidth=8;
 x.beginPath();if(x.roundRect)x.roundRect(8,8,W-16,H-16,42);else x.rect(8,8,W-16,H-16);x.fill();x.stroke();
@@ -105,27 +105,44 @@ function makeAlien(col,row,cols){const g=new THREE.Group();
  g.userData.homeX=(col-(cols-1)/2)*.62;g.userData.homeY=3.02-row*.47;
  g.position.set(g.userData.homeX,g.userData.homeY,PZ);
  scene.add(g);aliens.push(g);return g}
-function spawnWave(){aliens.slice().forEach(a=>scene.remove(a));aliens.length=0;
+function disposeObj(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();
+ if(o.material)o.material.dispose();})}
+function removeAlien(a){scene.remove(a);disposeObj(a);
+ const i=aliens.indexOf(a);if(i>=0)aliens.splice(i,1);}
+function spawnWave(){aliens.slice().forEach(removeAlien);waveBonus=false;
  const cols=6,rows=Math.min(4,2+Math.ceil(wave/2));
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)makeAlien(c,r,cols);
  diveT=Math.max(.9,2.4-wave*.18);shotT=Math.max(.8,1.9-wave*.14);wavePause=0;drawHud()}
-function burst(pos,color,n){for(let i=0;i<(n||16);i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color}));
+const _pGeo=new THREE.SphereGeometry(.035,6,6),_pMats={};
+function burst(pos,color,n){_pMats[color]=_pMats[color]||new THREE.MeshBasicMaterial({color});
+ for(let i=0;i<(n||16);i++){const p=new THREE.Mesh(_pGeo,_pMats[color]);
  p.position.copy(pos);p.userData.v=new THREE.Vector3((Math.random()-.5)*2.4,(Math.random()-.5)*2.4,(Math.random()-.5)*1.2);
  p.userData.life=.6;scene.add(p);particles.push(p)}}
-let AC=null;function beep(f,d,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+let AC=null;function beep(f,d,type){if(localStorage.getItem('popmash-vr-sound-kernalblaster')==='0')return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();
  o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.07,AC.currentTime);
  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.1));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.1))}catch(e){}}
-function fire(){if(bullets.length>=6)return;
- const b=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.2,4,8),new THREE.MeshBasicMaterial({color:0xffd23c}));
- b.position.set(shipX,ship.position.y+.5,PZ);scene.add(b);bullets.push(b);beep(920,.07)}
+const _bGeo=new THREE.CapsuleGeometry(.045,.2,4,8),
+ _bMat=new THREE.MeshBasicMaterial({color:0xffd23c});
+function fire(){const dual=localStorage.getItem('blaster-vr-cockpit')!=='0'&&renderer.xr.isPresenting;
+ const offs=dual?[-.18,.18]:[0];
+ if(bullets.length+offs.length>10)return;
+ offs.forEach(o=>{const b=new THREE.Mesh(_bGeo,_bMat);
+  b.position.set(shipX+o,ship.position.y+.5,PZ);scene.add(b);bullets.push(b);});
+ beep(920,.07)}
 function hitShip(why){if(invuln>0||state!=='playing')return;lives--;invuln=1.6;comboReset();
  burst(ship.position.clone(),0xff5252,30);beep(140,.35,'sawtooth');
  drawHud(why+'  '+'❤️'.repeat(Math.max(0,lives)));statusEl.textContent=why;
  if(lives<=0)gameOver()}
 function comboReset(){}
+function pauseGame(){if(state!=='playing')return;state='paused';firing=false;
+ drawHud('⏸ Paused');drawBtn('▶ RESUME');btn.mesh.visible=true;
+ statusEl.textContent='Paused — tap RESUME to keep blasting.'}
+function resumeGame(){if(state!=='paused')return;state='playing';btn.mesh.visible=false;drawHud()}
+window.__vrPaused=()=>state==='paused';
+window.__vrPauseToggle=()=>{state==='paused'?resumeGame():pauseGame();};
 function startGame(){bullets.forEach(b=>scene.remove(b));bullets.length=0;
- enemyShots.forEach(b=>scene.remove(b));enemyShots.length=0;
+ enemyShots.forEach(b=>{scene.remove(b);disposeObj(b);});enemyShots.length=0;
  score=0;lives=3;wave=1;invuln=0;shipX=0;shipTargetX=0;state='playing';
  btn.mesh.visible=false;spawnWave();statusEl.textContent='Wave 1 — blast them all!';beep(660,.12,'triangle')}
 function gameOver(){state='over';if(score>best){best=score;localStorage.setItem('kernalblaster-vr-best',best)}
@@ -134,18 +151,23 @@ function gameOver(){state='over';if(score>best){best=score;localStorage.setItem(
 // ---- aiming / firing: controller rays steer, trigger fires; mouse/touch/keys fallback ----
 const raycaster=new THREE.Raycaster(),temp=new THREE.Matrix4(),controllers=[];
 let firing=false,hoverBtn=false,keys={};
+const _fireSrc=new Set();
+function setFiring(src,on){on?_fireSrc.add(src):_fireSrc.delete(src);firing=_fireSrc.size>0;}
 function rayPlaneX(origin,dir){if(Math.abs(dir.z)<1e-4)return null;const t=(PZ-origin.z)/dir.z;
  if(t<0)return null;return origin.x+dir.x*t}
 [0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-7)]),new THREE.LineBasicMaterial({color:0x00dcff}));
  ctl.add(line);
  const tip=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0x00dcff}));ctl.add(tip);
- ctl.addEventListener('selectstart',()=>{firing=true;
-  if(state!=='playing'){temp.identity().extractRotation(ctl.matrixWorld);
-   raycaster.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
-   raycaster.ray.direction.set(0,0,-1).applyMatrix4(temp);
-   if(raycaster.intersectObject(btn.mesh,false)[0])startGame()}});
- ctl.addEventListener('selectend',()=>{firing=false});
+ ctl.addEventListener('selectstart',()=>{temp.identity().extractRotation(ctl.matrixWorld);
+  const o=new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld);
+  const d=new THREE.Vector3(0,0,-1).applyMatrix4(temp);
+  if(window.__vrMenuHit&&window.__vrMenuHit(o,d))return;
+  setFiring(ctl,true);
+  if(state!=='playing'){raycaster.ray.origin.copy(o);raycaster.ray.direction.copy(d);
+   if(raycaster.intersectObject(btn.mesh,false)[0])
+     state==='paused'?resumeGame():startGame()}});
+ ctl.addEventListener('selectend',()=>setFiring(ctl,false));
  rig.add(ctl);controllers.push(ctl)});
 let yaw=0,pitch=0,drag=null,moved=0,pointerDown=false;
 function pointerAim(e){const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
@@ -154,16 +176,16 @@ function pointerAim(e){const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.cl
  if(x!==null)shipTargetX=Math.max(-2.05,Math.min(2.05,x));
  hoverBtn=!!raycaster.intersectObject(btn.mesh,false)[0];btn.mesh.scale.setScalar(hoverBtn?1.08:1)}
 renderer.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0;pointerDown=true;pointerAim(e);
- if(state==='playing')firing=true});
+ if(state==='playing')setFiring('pointer',true)});
 addEventListener('pointermove',e=>{pointerAim(e);
  if(drag&&e.pointerType==='mouse'&&e.buttons===0){/* hover steer only */}
  if(drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);drag=[e.clientX,e.clientY]}});
 addEventListener('pointerup',e=>{const wasDrag=moved>9;drag=null;pointerDown=false;
- if(!renderer.xr.isPresenting)firing=false;
+ setFiring('pointer',false);
  if(e.target!==renderer.domElement||renderer.xr.isPresenting)return;
- pointerAim(e);if(state!=='playing'&&hoverBtn&&!wasDrag)startGame()});
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){firing=true;e.preventDefault()}});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key===' ')firing=false});
+ pointerAim(e);if(state!=='playing'&&hoverBtn&&!wasDrag)state==='paused'?resumeGame():startGame()});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){setFiring('key',true);e.preventDefault()}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key===' ')setFiring('key',false)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 playBtn.onclick=()=>{startGame();statusEl.textContent='Playing in preview — move mouse to steer, hold click or Space to fire.'};
 if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
@@ -174,7 +196,7 @@ if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupporte
 }).catch(()=>{enter.textContent='Preview mode'})}else{enter.textContent='Preview mode — open on Quest for VR'}
 enter.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
  await renderer.xr.setSession(s);document.getElementById('ui').style.display='none';
- s.addEventListener('end',()=>document.getElementById('ui').style.display='flex')}
+ s.addEventListener('end',()=>{document.getElementById('ui').style.display='flex';pauseGame();camera.position.y=1.6;rig.position.x=0;rig.rotation.z=0;})}
  catch(e){statusEl.textContent='Could not start VR: '+e.message}};
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -215,21 +237,21 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.e
     else{a.position.x=u.from.x+(u.targetX-u.from.x)*k+Math.sin(k*Math.PI*2)*.55*(1-k);
      a.position.y=u.from.y+(0.55-u.from.y)*(k*k);a.rotation.z=Math.sin(k*Math.PI*2)*.7;
      if(Math.abs(a.position.x-shipX)<.42&&Math.abs(a.position.y-ship.position.y)<.45){
-      burst(a.position.clone(),0xfff3c4,22);scene.remove(a);aliens.splice(aliens.indexOf(a),1);
+      burst(a.position.clone(),0xfff3c4,22);removeAlien(a);
       hitShip('💥 Alien crashed into you! −1 heart')}}}});
   // bullets vs aliens
   bullets.slice().forEach(b=>{b.position.y+=5.6*dt;let dead=b.position.y>3.95;
    if(!dead)for(const a of aliens.slice()){if(Math.abs(b.position.x-a.position.x)<.34&&Math.abs(b.position.y-a.position.y)<.36){
      const pts=a.userData.pts*(a.userData.mode==='dive'?2:1);score+=pts;
      burst(a.position.clone(),0xffd23c,20);beep(1180,.1,'triangle');
-     scene.remove(a);aliens.splice(aliens.indexOf(a),1);dead=true;drawHud();break}}
+     removeAlien(a);dead=true;drawHud();break}}
    if(dead){scene.remove(b);bullets.splice(bullets.indexOf(b),1)}});
   enemyShots.slice().forEach(s=>{s.position.x+=s.userData.vx*dt;s.position.y+=s.userData.vy*dt;
    if(Math.abs(s.position.x-shipX)<.34&&Math.abs(s.position.y-ship.position.y)<.42){
-    scene.remove(s);enemyShots.splice(enemyShots.indexOf(s),1);hitShip('🔴 Shot hit! −1 heart')}
-   else if(s.position.y<.15){scene.remove(s);enemyShots.splice(enemyShots.indexOf(s),1)}});
+    scene.remove(s);disposeObj(s);enemyShots.splice(enemyShots.indexOf(s),1);hitShip('🔴 Shot hit! −1 heart')}
+   else if(s.position.y<.15){scene.remove(s);disposeObj(s);enemyShots.splice(enemyShots.indexOf(s),1)}});
   if(state==='playing'&&aliens.length===0){wavePause+=dt;
-   if(wavePause>.1&&wavePause<.2){score+=100*wave;drawHud('🌊 Wave clear! +'+(100*wave))}
+   if(!waveBonus){waveBonus=true;score+=100*wave;drawHud('🌊 Wave clear! +'+(100*wave));beep(1046,.18,'triangle');}
    if(wavePause>1.4){wave++;spawnWave();statusEl.textContent='Wave '+wave+' — faster dives, faster shots!';beep(880,.16,'triangle')}}}
  particles.slice().forEach(p=>{p.userData.life-=dt;p.position.addScaledVector(p.userData.v,dt);
   p.scale.setScalar(Math.max(.01,p.userData.life/.6));
@@ -260,7 +282,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  function clean(s){return String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,'')
    .replace(/[·•]/g,',').replace(/\s+/g,' ').trim();}
  function say(s,force){if(!narrOn||!window.speechSynthesis)return;
-  const t=clean(s);if(!t||t===lastSay)return;
+  const t=clean(s);if(!t||(t===lastSay&&Date.now()-lastSayT<4000))return;
   const now=Date.now();if(!force&&now-lastSayT<900&&!/win|over|solved|cleared|escaped|boom/i.test(t))return;
   lastSay=t;lastSayT=now;
   try{speechSynthesis.cancel();
@@ -286,10 +308,11 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
   if(/\bnarrator (on|off)\b/.test(t)){setNarr(t.includes('narrator on'));return;}
   if(/\bvoice off\b/.test(t)){setVoice(false);return;}
   
-  if(/\bpause\b/.test(t)){if(state==='playing'){state='paused';drawHud('⏸ Paused — say resume');}return;}
-  if(/\bresume\b/.test(t)){if(state==='paused'){state='playing';drawHud();}return;}
+  if(/\bpause\b/.test(t)){if(state==='playing'&&window.__vrPauseToggle)window.__vrPauseToggle();return;}
+  if(/\bresume\b/.test(t)){if(state==='paused'&&window.__vrPauseToggle)window.__vrPauseToggle();return;}
   if(/\bstart\b|\bplay again\b|\bnew game\b/.test(t)){
-   if(state==='paused'){state='playing';drawHud();}else startGame();return;}
+   if(state==='paused'&&window.__vrPauseToggle)window.__vrPauseToggle();
+   else if(state!=='playing')startGame();return;}
 
   if(/\bfire\b|\bshoot\b/.test(t)){if(state==='playing')fire();return;}
   if(/\bleft\b/.test(t)){shipTargetX=Math.max(-2.05,shipTargetX-.7);return;}
@@ -325,7 +348,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
    const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
     new THREE.Vector3(0,0,-1).applyMatrix4(m));
    const hit=rc.intersectObjects([pN,pV],false)[0];
-   if(hit)hit.object.userData.action();});});}catch(e){}
+   if(hit&&hit.object.visible)hit.object.userData.action();});});}catch(e){}
 
  const ui=document.getElementById('ui');
  const row=document.createElement('div');row.className='row';
@@ -365,7 +388,10 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
   try{if(typeof gpanel!=='undefined'){gpanel.position.y=1.8+panelH;gpanel.position.z=-2.7-panelD;
    gframe.position.y=1.8+panelH;gframe.position.z=-2.74-panelD;}}catch(e){}
   localStorage.setItem(SK+'-ph',panelH);localStorage.setItem(SK+'-pd',panelD);}
- function recenter(){rig.position.copy(rig0);rig.rotation.set(0,0,0);
+ function recenter(){if(window.__vrRecenterCustom){window.__vrRecenterCustom();}
+  else if(renderer.xr.isPresenting){const d=new THREE.Vector3();camera.getWorldDirection(d);
+   rig.rotation.y-=Math.atan2(-d.x,-d.z);rig.position.x=rig0.x;rig.position.z=rig0.z;}
+  else{try{yaw=0;pitch=0;}catch(e){}}
   try{const s=renderer.xr.getSession();if(s)for(const src of s.inputSources)
    if(src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0])
     src.gamepad.hapticActuators[0].pulse(.7,120);}catch(e){}
@@ -375,13 +401,13 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  function inProgress(){try{if(typeof phase!=='undefined')return phase!=='idle'&&phase!=='over';}catch(e){}
   try{if(typeof state!=='undefined')return state==='playing'||state==='paused';}catch(e){}
   try{if(typeof curGame!=='undefined')return !!curGame;}catch(e){}return false;}
- async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;drawMenu();
+ async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;drawMenu();setTimeout(()=>{exitArmed=false;drawMenu();},4000);
    if(window.__vrSay)window.__vrSay('Game in progress. Tap Exit again to leave.');return;}
   try{const s=renderer.xr.getSession&&renderer.xr.getSession();
    if(s)await s.end();}catch(e){}
   location.href='https://popmash.pages.dev/vr/';}
  window.__vrExit=exitVR;
- let openCat=localStorage.getItem(MK+'-cat')||'Play';
+ let openCat=localStorage.getItem(MK+'-cat')||'▶ Play';let newArmed=false;
  const rig0=rig.position.clone();
  // tuck scattered narrator/voice panels into the menu
  scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.parameters&&
@@ -404,8 +430,8 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
    if(x.roundRect)x.roundRect(40,y,w,h,22);else x.rect(40,y,w,h);x.fill();
    x.strokeStyle=opts.border||'#ffd23c';x.lineWidth=3;x.stroke();
    x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';
-   __fitLine(x,label,w-50,'800',44);x.fillText(label,70,y+h/2);
-   if(fn)hits.push({x:40,y:y,w:w,h:h,fn:fn});return y+h+14;}
+   __fitLine(x,label,w-50,'800',40);x.fillText(label,70,y+h/2);
+   if(fn)hits.push({x:40,y:y,w:w,h:h,fn:fn});return y+h+10;}
  function drawMenu(){const x=mc.getContext('2d');hits=[];
    x.clearRect(0,0,900,1720);x.fillStyle='rgba(8,8,38,.96)';x.beginPath();
    if(x.roundRect)x.roundRect(6,6,888,1708,36);else x.rect(6,6,888,1708);x.fill();
@@ -416,7 +442,8 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
    x.fillText('Squeeze or Y / B button opens + closes this menu',450,112);
    let y=145;
    const cats={
-    '▶ Play':[['↻ New game / Start',()=>{playAction();}],
+    '▶ Play':[[(window.__vrPaused&&window.__vrPaused())?'▶ Resume':'⏸ Pause',()=>{if(window.__vrPauseToggle)window.__vrPauseToggle();drawMenu();}],
+      [newArmed?'⚠ Tap again — restart run?':'↻ New game / Start',()=>{if(inProgress()&&!newArmed){newArmed=true;drawMenu();if(window.__vrSay)window.__vrSay('Run in progress. Tap New game again to restart.');setTimeout(()=>{newArmed=false;drawMenu();},4000);return;}newArmed=false;setMenu(false);playAction();}],
       ['✖ Close menu',()=>setMenu(false)]],
     '⚙ Settings':[
       ['🧭 Move mode: '+(MOVE?loco:'fixed (comfortable)'),()=>{if(!MOVE)return;
@@ -443,17 +470,17 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
       ['🎓 Tutorial (step by step)',()=>{setMenu(false);showTut(0);}],
       ['👋 How to play',()=>{setMenu(false);showTut(0);}]]};
    for(const cat in cats){const open=openCat===cat;
-     y=row(x,y,820,86,(open?'▾ ':'▸ ')+cat,()=>{
+     y=row(x,y,820,68,(open?'▾ ':'▸ ')+cat,()=>{
        openCat=open?'':cat;localStorage.setItem(MK+'-cat',openCat);drawMenu();},
        {bg:open?'rgba(120,20,80,.95)':'rgba(30,30,70,.95)'});
-     if(open)for(const [label,fn] of cats[cat])y=row(x,y,820,78,'    '+label,fn);}
+     if(open)for(const [label,fn] of cats[cat])y=row(x,y,820,58,'    '+label,fn);}
    row(x,1590,820,100,exitArmed?'⚠ Tap again to exit — game in progress':'🚪 Exit to VR Arcade hub',()=>exitVR(),
      {bg:exitArmed?'rgba(153,27,27,.97)':'rgba(91,16,48,.97)',border:'#fda4af'});
    mtex.needsUpdate=true;}
  function setMenu(on){menuOpen=on;menu.visible=on;localStorage.setItem(MK,on?'1':'0');
    if(on)drawMenu();}
  // tutorial / welcome panel
- const STEPS=[["\ud83d\udc4b Welcome!", "Blast the popcorn aliens and protect your ship through each wave. The status panel always tells you what to do next."], ["\ud83c\udfae Controls", "Point your controller ray at cards, squares or buttons and pull the trigger to tap them. You stay in one comfortable spot for this game \u2014 no forced motion."], ["\ud83c\udf7f Menu", "Squeeze the grip, or press Y / B, to open the menu. Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice commands on or off in the Voice menu \u2014 remembered on this device. Say: start, pause, resume, fire, left, or right. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done to play. Reopen this tutorial any time from Help in the menu."]];
+ const STEPS=[["\ud83d\udc4b Welcome!", "Blast the popcorn aliens and protect your ship through each wave. The status panel always tells you what to do next."], ["\ud83c\udfae Controls", "Aim either controller to slide the cockpit sideways, thumbstick also steers. Hold a trigger for dual butter blasters. Diving aliens are worth double \u2014 dodge their red shots. Cockpit and Reduce motion live in Settings."], ["\ud83c\udf7f Menu", "Squeeze the grip, or press Y / B, to open the menu. Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice commands on or off in the Voice menu \u2014 remembered on this device. Say: start, pause, resume, fire, left, or right. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done to play. Reopen this tutorial any time from Help in the menu."]];
  const tc=document.createElement('canvas');tc.width=1100;tc.height=760;
  const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;
  const tut=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.17),
@@ -491,19 +518,22 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  const ui=document.getElementById('ui');
  if(ui){const b=document.createElement('button');b.className='alt';
    b.textContent='🍿 Menu + Tutorial';b.onclick=()=>setMenu(!menuOpen);ui.appendChild(b);const rb=document.createElement('button');rb.className='alt';rb.textContent='🎯 Recenter';rb.onclick=()=>recenter();ui.appendChild(rb);const xb=document.createElement('button');xb.textContent='🚪 Exit to VR Arcade hub';xb.onclick=()=>exitVR();ui.appendChild(xb);}
- // clicks on menu/tutorial via controller trigger (UV)
- [0,1].forEach(i=>{try{const ctl=renderer.xr.getController(i);
-  ctl.addEventListener('selectstart',()=>{
-   const m=new THREE.Matrix4();m.identity().extractRotation(ctl.matrixWorld);
-   const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
-     new THREE.Vector3(0,0,-1).applyMatrix4(m));
-   const targets=[];if(menu.visible)targets.push(menu);if(tut.visible)targets.push(tut);
-   const hit=rc.intersectObjects(targets,false)[0];if(!hit||!hit.uv)return;
+ // clicks on menu/tutorial (UV): game trigger/tap handlers call this first
+ window.__vrMenuHit=(origin,dir)=>{const targets=[];
+   if(menu.visible)targets.push(menu);if(tut.visible)targets.push(tut);
+   if(!targets.length)return false;
+   const rc=new THREE.Raycaster(origin,dir);
+   const hit=rc.intersectObjects(targets,false)[0];if(!hit||!hit.uv)return false;
    const isMenu=hit.object===menu;
    const px=hit.uv.x*(isMenu?900:1100),py=(1-hit.uv.y)*(isMenu?1720:760);
    const list=isMenu?hits:thits;
    const b=list.find(h=>px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h);
-   if(b)b.fn();});}catch(e){}});
+   if(b)b.fn();return true;};
+ addEventListener('pointerup',e=>{if(renderer.xr.isPresenting||e.target!==renderer.domElement)return;
+   const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+   const rc=new THREE.Raycaster();rc.setFromCamera(m,camera);
+   if(window.__vrMenuHit(rc.ray.origin.clone(),rc.ray.direction.clone())){
+     e.stopPropagation();e.preventDefault();}},true);
  // locomotion + menu button polling (squeeze / Y-B; Quest system menu button is reserved)
  let prevBtn={},snapCool=0,teleCool=0,holdStart={};
  setInterval(()=>{const s=renderer.xr.getSession&&renderer.xr.getSession();if(!s)return;
@@ -512,12 +542,11 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
      const gp=src.gamepad,ax=gp.axes.length>=4?gp.axes[2]:gp.axes[0]||0,
            ay=gp.axes.length>=4?gp.axes[3]:gp.axes[1]||0;
      const key=src.handedness;
-     const menuBtn=!!(gp.buttons[1]&&gp.buttons[1].pressed)||
+     const menuBtn=(SLUG!=='kernalkeep'&&!!(gp.buttons[1]&&gp.buttons[1].pressed))||
                    !!(gp.buttons[5]&&gp.buttons[5].pressed);
      if(menuBtn&&!prevBtn[key])setMenu(!menuOpen);
      prevBtn[key]=menuBtn;
-     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed)||
-                   !!(gp.buttons[5]&&gp.buttons[5].pressed);
+     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed);
      if(holdBtn){if(!holdStart[key])holdStart[key]=Date.now();
        else if(Date.now()-holdStart[key]>1000){holdStart[key]=Date.now()+99999;recenter();}}
      else holdStart[key]=0;
@@ -570,11 +599,6 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
   new THREE.MeshBasicMaterial({color:0xffd23c,transparent:true,opacity:.9,depthTest:false}));
  cross.position.set(0,.05,-1.6);cross.renderOrder=9;cockpit.add(cross);
  camera.add(cockpit);
- /* dual blasters: alternate barrels, slight offset converging on target line */
- let barrelSide=1;const _fire=fire;
- fire=function(){const before=bullets.length;_fire();
-  if(bullets.length>before){barrelSide*=-1;
-   bullets[bullets.length-1].position.x+=barrelSide*.18;}};
  window.__blasterCockpit=(what)=>{
   if(what==='cockpit'){cockpitOn=!cockpitOn;
    localStorage.setItem('blaster-vr-cockpit',cockpitOn?'1':'0');}
@@ -586,24 +610,20 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
   ['🛋 Reduce motion on/off',()=>window.__blasterCockpit('motion')]].forEach(([t,fn])=>{
    const b=document.createElement('button');b.className='alt';b.textContent=t;
    b.onclick=fn;if(ui)ui.appendChild(b);});
- let leanBase=null;
  setInterval(()=>{
-  cockpit.visible=cockpitOn;
-  ship.visible=cockpitOn?false:(invuln<=0||Math.floor(performance.now()/100)%2===0);
+  const inVR=renderer.xr.isPresenting;
+  cockpit.visible=cockpitOn&&inVR;
+  ship.visible=(cockpitOn&&inVR)?false:(invuln<=0||Math.floor(performance.now()/100)%2===0);
   /* thumbstick sideways + lean */
   const s=renderer.xr.getSession&&renderer.xr.getSession();
   if(s&&state==='playing')for(const src of s.inputSources){
    if(!src.gamepad)continue;
    const ax=src.gamepad.axes.length>=4?src.gamepad.axes[2]:src.gamepad.axes[0]||0;
    if(Math.abs(ax)>.18)shipTargetX=Math.max(-2.05,Math.min(2.05,shipTargetX+ax*.09));}
-  if(renderer.xr.isPresenting&&state==='playing'){
-   if(leanBase===null)leanBase=camera.position.x;
-   const lean=camera.position.x-leanBase;
-   if(Math.abs(lean)>.04)shipTargetX=Math.max(-2.05,Math.min(2.05,lean*4));}
-  /* camera rides in cockpit sideways under the swarm */
-  const follow=cockpitOn?(reduceMotion?.22:.55):0;
+  /* camera rides gently in the cockpit; Reduce motion = no forced slide/bank */
+  const follow=(cockpitOn&&inVR&&!reduceMotion)?.35:0;
   rig.position.x+=(shipX*follow-rig.position.x)*.12;
-  rig.rotation.z=reduceMotion||!cockpitOn?0:(shipTargetX-shipX)*-.05;
+  rig.rotation.z=(reduceMotion||!cockpitOn||!inVR)?0:(shipTargetX-shipX)*-.04;
  },50);
 })();
 </script></body></html>

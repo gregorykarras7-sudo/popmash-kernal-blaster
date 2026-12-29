@@ -1,4 +1,4 @@
-const CACHE="kernalblaster-v1.4.1";
+const CACHE="kernalblaster-v1.4.2";
 const ASSETS=["./","./index.html","./manifest.json","./vr/","./vr/index.html","./icon.svg","./logo.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(u=>c.add(new Request(u,{cache:"reload"}))))).then(()=>self.skipWaiting()));
