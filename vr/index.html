@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kernal Blaster VR — PopMash Games</title><meta name="description" content="Blast the popcorn aliens in VR with your butter blaster. Free in your browser.">
+<title>Kernal Blaster VR — PopMash Games</title><meta name="description" content="You are in the cockpit: popcorn aliens fly straight at your face. Shoot, slide, grab power-ups, rescue captured ships. Free in your browser.">
 <meta property="og:title" content="Kernal Blaster VR"><meta property="og:description" content="Popcorn aliens in VR. Pop in. Play free."><meta property="og:image" content="https://kernalblaster.pages.dev/og-card.jpg">
 <link rel="icon" href="../icon-192.png"><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#070818;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -15,248 +15,459 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 #ver{position:fixed;top:14px;right:14px;z-index:6;opacity:.75;font-weight:800}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Blaster</a><div id="ver">VR v1.1.0</div>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Blaster</a><div id="ver">VR v1.2.0</div>
 <div id="ui"><h1>KERNAL BLASTER <span class="gold">VR</span></h1>
-<div class="sub">🚀 You are in the cockpit: thumbstick or aim to slide sideways under the swarm, hold either trigger for dual butter blasters. Popcorn aliens dive and shoot back — diving aliens are worth double!</div>
+<div class="sub">🚀 You ARE the ship: popcorn aliens fly straight at your face — shoot them before they hit! Thumbstick slides your cockpit to dodge. Grab ⚡rapid 🛡️shield ❤️heart 🚀dual 💣bomb drops, rescue captured ships for triple/quad, and watch for the abductor — caught = disoriented!</div>
 <div class="row"><button id="enter" disabled>Checking VR…</button><button id="play">▶ Play preview</button></div>
-<div id="status">Preview: move mouse / drag to steer + fire, or ◀ ▶ / A D + Space. On Quest, tap Enter VR.</div></div>
+<div id="status">Preview: A/D or ◀ ▶ slide, mouse aims, hold click/Space to fire. On Quest, tap Enter VR.</div></div>
 <script type="module">
 import * as THREE from 'three';
 const statusEl=document.getElementById('status'),enter=document.getElementById('enter'),playBtn=document.getElementById('play');
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
 document.getElementById('scene').appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x070818);scene.fog=new THREE.Fog(0x070818,10,28);
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,120);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x070818);scene.fog=new THREE.Fog(0x070818,14,34);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,120);
 const rig=new THREE.Group();rig.add(camera);camera.position.y=1.6;scene.add(rig);
 scene.add(new THREE.HemisphereLight(0xffffff,0x221144,1.7));
-const glow=new THREE.PointLight(0xff5252,30,22);glow.position.set(0,3.6,-2);scene.add(glow);
-const cyan=new THREE.PointLight(0x00dcff,16,16);cyan.position.set(0,1.6,-4.5);scene.add(cyan);
-// neon arcade room + stars
-const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:0x101038,roughness:.35,metalness:.25}));
+const glow=new THREE.PointLight(0xff5252,30,26);glow.position.set(0,3.6,-3);scene.add(glow);
+const cyan=new THREE.PointLight(0x00dcff,16,18);cyan.position.set(0,1.6,-5);scene.add(cyan);
+/* starfield tunnel the aliens pour out of — you are IN the ship, no panel ship */
+const floor=new THREE.Mesh(new THREE.CircleGeometry(11,48),new THREE.MeshStandardMaterial({color:0x101038,roughness:.35,metalness:.25}));
 floor.rotation.x=-Math.PI/2;scene.add(floor);
-const grid=new THREE.PolarGridHelper(9,24,10,64,0x00dcff,0xff5252);grid.position.y=.01;scene.add(grid);
-const wall=new THREE.Mesh(new THREE.CylinderGeometry(9,9,5.4,64,1,true),new THREE.MeshStandardMaterial({color:0x0c0c34,side:THREE.BackSide}));
-wall.position.y=2.7;scene.add(wall);
-for(let i=0;i<28;i++){const a=i/28*Math.PI*2;const strip=new THREE.Mesh(new THREE.BoxGeometry(.06,4.8,.06),new THREE.MeshBasicMaterial({color:i%2?0x00dcff:0xff5252}));
-strip.position.set(Math.sin(a)*8.8,2.4,Math.cos(a)*8.8);scene.add(strip)}
+const grid=new THREE.PolarGridHelper(11,24,10,48,0x00dcff,0xff5252);grid.position.y=.01;scene.add(grid);
 const starGeo=new THREE.BufferGeometry(),starPos=[];
-for(let i=0;i<420;i++){const a=Math.random()*Math.PI*2,r=7.5+Math.random()*1.2;
-starPos.push(Math.sin(a)*r,Math.random()*5.2,Math.cos(a)*r)}
+for(let i=0;i<700;i++){const a=Math.random()*Math.PI*2,r=3+Math.random()*9;
+ starPos.push(Math.sin(a)*r,Math.random()*7-1,-4-Math.random()*26)}
 starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
-scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:.045})));
-// play-field frame (game plane z = -3.6)
-const PZ=-3.6,frameMat=new THREE.MeshBasicMaterial({color:0x00dcff});
-[[-2.35,1.95],[2.35,1.95]].forEach(p=>{const post=new THREE.Mesh(new THREE.BoxGeometry(.07,3.9,.07),frameMat);post.position.set(p[0],p[1],PZ);scene.add(post)});
-const beam=new THREE.Mesh(new THREE.BoxGeometry(4.77,.07,.07),frameMat);beam.position.set(0,3.92,PZ);scene.add(beam);
+scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:.06})));
+for(let i=0;i<7;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,.045,8,48),
+ new THREE.MeshBasicMaterial({color:i%2?0x00dcff:0xff2d96,transparent:true,opacity:.55}));
+ ring.position.set(0,1.9,-5-i*3.4);scene.add(ring)}
 function textPanel(w,h){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);
-const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
-const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
-return{mesh,c,x:c.getContext('2d'),tex}}
-const sign=textPanel(5.4,.95);sign.mesh.position.set(0,4.5,-5.6);scene.add(sign.mesh);
-(function(){const x=sign.x;x.textAlign='center';x.shadowColor='#ff5252';x.shadowBlur=34;x.fillStyle='#fff';__fitLine(x,'🚀 KERNAL BLASTER VR',970,'900',118);x.fillText('🚀 KERNAL BLASTER VR',512,128);sign.tex.needsUpdate=true})();
-const hud=textPanel(3.6,.78);hud.mesh.position.set(0,3.42,-4.3);scene.add(hud.mesh);
-const btn=textPanel(2.3,.72);btn.mesh.position.set(0,1.7,PZ+.25);btn.mesh.userData.isButton=true;scene.add(btn.mesh);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+ return{mesh,c,x:c.getContext('2d'),tex}}
+const sign=textPanel(5.4,.95);sign.mesh.position.set(0,4.6,-9);scene.add(sign.mesh);
+(function(){const x=sign.x;x.textAlign='center';x.shadowColor='#ff5252';x.shadowBlur=34;x.fillStyle='#fff';
+ __fitLine(x,'🚀 KERNAL BLASTER VR',970,'900',118);x.fillText('🚀 KERNAL BLASTER VR',512,128);sign.tex.needsUpdate=true})();
+/* HUD rides low in the cockpit so aliens flying at your face stay visible */
+const hud=textPanel(3.6,.78);hud.mesh.scale.setScalar(.30);
+hud.mesh.position.set(0,-.46,-1.18);hud.mesh.rotation.x=.16;hud.mesh.renderOrder=10;
+hud.mesh.material.depthTest=false;camera.add(hud.mesh);
+const btn=textPanel(2.3,.72);btn.mesh.position.set(0,1.55,-3.4);btn.mesh.userData.isButton=true;scene.add(btn.mesh);
+const hurtPlane=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.8),
+ new THREE.MeshBasicMaterial({color:0xff1020,transparent:true,opacity:0,depthTest:false}));
+hurtPlane.position.set(0,0,-.7);hurtPlane.renderOrder=9;camera.add(hurtPlane);
+const shieldBubble=new THREE.Mesh(new THREE.SphereGeometry(1.05,24,16),
+ new THREE.MeshBasicMaterial({color:0x00dcff,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));
+shieldBubble.position.set(0,1.6,0);shieldBubble.visible=false;scene.add(shieldBubble);
+
 let state='menu',score=0,lives=3,wave=1,best=+(localStorage.getItem('kernalblaster-vr-best')||0);
-let fireT=0,diveT=2.2,shotT=1.6,invuln=0,wavePause=0,waveBonus=false;
-function drawHud(msg){const x=hud.x,W=hud.c.width,H=hud.c.height;x.clearRect(0,0,W,H);
-x.fillStyle='rgba(8,8,42,.88)';x.strokeStyle='#00dcff';x.lineWidth=8;
-x.beginPath();if(x.roundRect)x.roundRect(8,8,W-16,H-16,42);else x.rect(8,8,W-16,H-16);x.fill();x.stroke();
-x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
-__drawWrapped(x,msg||('⭐ '+score+'  '+'❤️'.repeat(Math.max(0,lives))+'  🌊 Wave '+wave),W/2,H/2-16,W-70,H-96,'900',72);
-x.fillStyle='#ffd23c';__fitLine(x,'🏆 Best '+best,W-70,'800',42);x.fillText('🏆 Best '+best,W/2,H-40);hud.tex.needsUpdate=true}
+let shooters=1,shield=0,rapidT=0,invuln=0,fireT=0,msg='',msgT=0,hurtFlash=0;
+let playerX=0,playerY=0,slideTarget=0,disorientT=0,nextExtra=10000;
+let toSpawn=0,spawnT=0,wavePause=0,waveBonus=false,abductorT=16,elapsed=0;
+let yaw=0,pitch=0;
+function drawHud(m){if(m!==undefined){msg=m;msgT=m?3.2:0;}
+ const x=hud.x,W=hud.c.width,H=hud.c.height;x.clearRect(0,0,W,H);
+ x.fillStyle='rgba(8,8,42,.88)';x.strokeStyle=disorientT>0?'#c084fc':'#00dcff';x.lineWidth=8;
+ x.beginPath();if(x.roundRect)x.roundRect(8,8,W-16,H-16,42);else x.rect(8,8,W-16,H-16);x.fill();x.stroke();
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
+ const left=aliens.length+toSpawn;
+ const stats='⭐ '+score+'  '+'❤️'.repeat(Math.max(0,lives))+'  🌊 '+wave+
+  '  👽 '+left+'  '+'🚀'.repeat(shooters)+(shield?'  🛡️':'')+(rapidT>0?'  ⚡'+Math.ceil(rapidT):'');
+ __drawWrapped(x,msg||stats,W/2,H/2-16,W-70,H-96,'900',64);
+ x.fillStyle='#ffd23c';__fitLine(x,(msg?stats+'   ':'')+'🏆 Best '+best,W-70,'800',40);
+ x.fillText((msg?stats+'   ':'')+'🏆 Best '+best,W/2,H-40);hud.tex.needsUpdate=true;
+ if(msg)statusEl.textContent=msg;}
 function drawBtn(label){const x=btn.x,W=btn.c.width,H=btn.c.height;x.clearRect(0,0,W,H);
-x.fillStyle='#18b957';x.strokeStyle='#fff';x.lineWidth=10;
-x.beginPath();if(x.roundRect)x.roundRect(10,10,W-20,H-20,70);else x.rect(10,10,W-20,H-20);x.fill();x.stroke();
-x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';__fitLine(x,label,W-80,'900',96);x.fillText(label,W/2,H/2+4);btn.tex.needsUpdate=true}
-drawHud('👽 Blast the popcorn aliens!');drawBtn('▶ START');
-// ---- ship ----
-const ship=new THREE.Group();
-(function(){const hullMat=new THREE.MeshStandardMaterial({color:0xffd23c,roughness:.35,metalness:.35,emissive:0x443300});
-const nose=new THREE.Mesh(new THREE.ConeGeometry(.17,.52,14),hullMat);nose.position.y=.18;ship.add(nose);
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.17,.21,.34,14),new THREE.MeshStandardMaterial({color:0xff8c00,roughness:.4,emissive:0x331a00}));body.position.y=-.14;ship.add(body);
-const canopy=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),new THREE.MeshStandardMaterial({color:0x00dcff,roughness:.15,metalness:.4,emissive:0x003344}));
-canopy.position.set(0,.02,.1);canopy.scale.set(1,1.25,.7);ship.add(canopy);
-[-1,1].forEach(s=>{const wing=new THREE.Mesh(new THREE.BoxGeometry(.46,.07,.3),new THREE.MeshStandardMaterial({color:0xff2d96,roughness:.4,emissive:0x33001a}));
-wing.position.set(s*.36,-.26,0);wing.rotation.z=s*-.28;ship.add(wing);
-const tip=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0x00dcff}));tip.position.set(s*.58,-.19,0);ship.add(tip)});
-const flame=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,12),new THREE.MeshBasicMaterial({color:0xff8c00,transparent:true,opacity:.9}));
-flame.rotation.x=Math.PI;flame.position.y=-.52;flame.name='flame';ship.add(flame)})();
-ship.position.set(0,.72,PZ);scene.add(ship);
-let shipX=0,shipTargetX=0;
-// ---- popcorn aliens ----
-const aliens=[],bullets=[],enemyShots=[],particles=[];
-const rowColors=[0xff2d96,0xb388ff,0x00dcff,0x69f0ae],rowPts=[150,80,50,50];
-function makeAlien(col,row,cols){const g=new THREE.Group();
- const mat=new THREE.MeshStandardMaterial({color:0xfff3c4,roughness:.85,emissive:0x221a00});
- for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.115+Math.random()*.05,12,10),mat);
-  s.position.set((Math.random()-.5)*.22,(Math.random()-.5)*.2,(Math.random()-.5)*.12);g.add(s)}
- const band=new THREE.Mesh(new THREE.TorusGeometry(.19,.045,8,20),new THREE.MeshStandardMaterial({color:rowColors[row%4],emissive:rowColors[row%4],emissiveIntensity:.35,roughness:.4}));
- band.rotation.x=Math.PI/2.4;g.add(band);
- [-1,1].forEach(s=>{const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.2,6),mat);
-  stalk.position.set(s*.11,.24,0);stalk.rotation.z=s*-.35;g.add(stalk);
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:0xff1744}));
-  eye.position.set(s*.15,.35,.05);g.add(eye)});
- const mouth=new THREE.Mesh(new THREE.TorusGeometry(.07,.02,6,14,Math.PI),new THREE.MeshBasicMaterial({color:0x331100}));
- mouth.position.set(0,-.05,.17);mouth.rotation.z=Math.PI;g.add(mouth);
- const hit=new THREE.Mesh(new THREE.SphereGeometry(.30,8,8),new THREE.MeshBasicMaterial({visible:false}));
- hit.userData.alien=g;g.add(hit);g.userData.hit=hit;
- g.userData={...g.userData,col,row,pts:rowPts[row%4],mode:'form',diveT:0,from:new THREE.Vector3(),phase:Math.random()*6.28};
- g.userData.homeX=(col-(cols-1)/2)*.62;g.userData.homeY=3.02-row*.47;
- g.position.set(g.userData.homeX,g.userData.homeY,PZ);
- scene.add(g);aliens.push(g);return g}
+ x.fillStyle='#18b957';x.strokeStyle='#fff';x.lineWidth=10;
+ x.beginPath();if(x.roundRect)x.roundRect(10,10,W-20,H-20,70);else x.rect(10,10,W-20,H-20);x.fill();x.stroke();
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';__fitLine(x,label,W-80,'900',96);
+ x.fillText(label,W/2,H/2+4);btn.tex.needsUpdate=true}
+function beep(f,d,type){if(localStorage.getItem('popmash-vr-sound-kernalblaster')==='0')return;
+ try{beep.AC=beep.AC||new(window.AudioContext||window.webkitAudioContext)();
+  const AC=beep.AC;if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;
+  g.gain.setValueAtTime(.07,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.1));
+  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.1))}catch(e){}}
 function disposeObj(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();
- if(o.material)o.material.dispose();})}
-function removeAlien(a){scene.remove(a);disposeObj(a);
- const i=aliens.indexOf(a);if(i>=0)aliens.splice(i,1);}
-function spawnWave(){aliens.slice().forEach(removeAlien);waveBonus=false;
- const cols=6,rows=Math.min(4,2+Math.ceil(wave/2));
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)makeAlien(c,r,cols);
- diveT=Math.max(.9,2.4-wave*.18);shotT=Math.max(.8,1.9-wave*.14);wavePause=0;drawHud()}
-const _pGeo=new THREE.SphereGeometry(.035,6,6),_pMats={};
+ if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+  if(m.map)m.map.dispose();m.dispose();});}})}
+const _pGeo=new THREE.SphereGeometry(.04,6,6),_pMats={};
+const particles=[],tracers=[],aliens=[],drops=[],orbs=[];
 function burst(pos,color,n){_pMats[color]=_pMats[color]||new THREE.MeshBasicMaterial({color});
  for(let i=0;i<(n||16);i++){const p=new THREE.Mesh(_pGeo,_pMats[color]);
- p.position.copy(pos);p.userData.v=new THREE.Vector3((Math.random()-.5)*2.4,(Math.random()-.5)*2.4,(Math.random()-.5)*1.2);
- p.userData.life=.6;scene.add(p);particles.push(p)}}
-let AC=null;function beep(f,d,type){if(localStorage.getItem('popmash-vr-sound-kernalblaster')==='0')return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
- if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();
- o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.07,AC.currentTime);
- g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.1));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.1))}catch(e){}}
-const _bGeo=new THREE.CapsuleGeometry(.045,.2,4,8),
- _bMat=new THREE.MeshBasicMaterial({color:0xffd23c});
-function fire(){const dual=localStorage.getItem('blaster-vr-cockpit')!=='0'&&renderer.xr.isPresenting;
- const offs=dual?[-.18,.18]:[0];
- if(bullets.length+offs.length>10)return;
- offs.forEach(o=>{const b=new THREE.Mesh(_bGeo,_bMat);
-  b.position.set(shipX+o,ship.position.y+.5,PZ);scene.add(b);bullets.push(b);});
- beep(920,.07)}
-function hitShip(why){if(invuln>0||state!=='playing')return;lives--;invuln=1.6;comboReset();
- burst(ship.position.clone(),0xff5252,30);beep(140,.35,'sawtooth');
- drawHud(why+'  '+'❤️'.repeat(Math.max(0,lives)));statusEl.textContent=why;
- if(lives<=0)gameOver()}
-function comboReset(){}
-function pauseGame(){if(state!=='playing')return;state='paused';firing=false;
+  p.position.copy(pos);
+  p.userData.v=new THREE.Vector3((Math.random()-.5)*2.6,(Math.random()-.5)*2.6,(Math.random()-.5)*2.6);
+  p.userData.life=.6;scene.add(p);particles.push(p)}}
+function tracer(from,to,color){const geo=new THREE.BufferGeometry().setFromPoints([from,to]);
+ const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:color||0xffd23c,transparent:true,opacity:.95}));
+ scene.add(line);tracers.push({line,life:.09});}
+
+/* ---- popcorn aliens: spawn deep, fly STRAIGHT AT YOUR FACE ---- */
+const TYPES={
+ imp:{hp:1,pts:100,scale:1,band:0xff2d96,spd:1},
+ moth:{hp:2,pts:150,scale:1.12,band:0xb388ff,spd:1.12},
+ brute:{hp:4,pts:300,scale:1.5,band:0x69f0ae,spd:.72},
+ boss:{hp:20,pts:1500,scale:2.5,band:0xffd23c,spd:.42},
+ mega:{hp:44,pts:4000,scale:3.1,band:0xff1744,spd:.34},
+ abductor:{hp:9,pts:800,scale:2.0,band:0x00dcff,spd:.8}};
+function alienMesh(type){const t=TYPES[type],g=new THREE.Group();
+ const mat=new THREE.MeshStandardMaterial({color:0xfff3c4,roughness:.85,emissive:0x221a00});
+ for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.13+Math.random()*.06,12,10),mat);
+  s.position.set((Math.random()-.5)*.26,(Math.random()-.5)*.24,(Math.random()-.5)*.14);g.add(s)}
+ const band=new THREE.Mesh(new THREE.TorusGeometry(.22,.05,8,20),
+  new THREE.MeshStandardMaterial({color:t.band,emissive:t.band,emissiveIntensity:.4,roughness:.4}));
+ band.rotation.x=Math.PI/2.4;g.add(band);
+ [-1,1].forEach(s=>{const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.24,6),mat);
+  stalk.position.set(s*.13,.28,0);stalk.rotation.z=s*-.35;g.add(stalk);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),new THREE.MeshBasicMaterial({color:0xff1744}));
+  eye.position.set(s*.18,.41,.06);g.add(eye);
+  if(type==='boss'||type==='mega'||type==='abductor'){
+   const wing=new THREE.Mesh(new THREE.BoxGeometry(.62,.05,.34),
+    new THREE.MeshStandardMaterial({color:t.band,roughness:.45,emissive:t.band,emissiveIntensity:.18}));
+   wing.position.set(s*.55,.05,-.05);wing.rotation.z=s*.35;g.add(wing);
+   const crown=new THREE.Mesh(new THREE.ConeGeometry(.09,.26,8),
+    new THREE.MeshBasicMaterial({color:0xffd23c}));
+   crown.position.set(s*.16,.58,0);g.add(crown);}});
+ const mouth=new THREE.Mesh(new THREE.TorusGeometry(.085,.024,6,14,Math.PI),
+  new THREE.MeshBasicMaterial({color:0x331100}));
+ mouth.position.set(0,-.06,.2);mouth.rotation.z=Math.PI;g.add(mouth);
+ const hit=new THREE.Mesh(new THREE.SphereGeometry(.44,8,8),new THREE.MeshBasicMaterial({visible:false}));
+ g.add(hit);g.scale.setScalar(t.scale);
+ return{group:g,hit,mat};}
+function facePoint(){return new THREE.Vector3(playerX,1.6+playerY,0)}
+function spawnAlien(type){
+ const t=TYPES[type],{group,hit,mat}=alienMesh(type);
+ const bonus=wave%4===0&&type!=='boss'&&type!=='mega';
+ group.position.set((Math.random()-.5)*6.4,.7+Math.random()*2.3,-17-Math.random()*4);
+ const target=facePoint();target.x+=(Math.random()-.5)*1.1;target.y+=(Math.random()-.5)*.8;
+ const vel=target.sub(group.position).normalize()
+  .multiplyScalar((2.5+wave*.22)*(0.85+Math.random()*.4)*t.spd*(bonus?1.25:1));
+ const a={type,group,hit,mat,vel,hp:type==='boss'?16+wave*2:type==='mega'?38+wave*2:t.hp,
+  pts:t.pts,bonus,phase:Math.random()*6.28,shotT:2+Math.random()*2,flash:0,dead:false};
+ hit.userData.alien=a;scene.add(group);aliens.push(a);return a;}
+function removeAlien(a){scene.remove(a.group);disposeObj(a.group);
+ const i=aliens.indexOf(a);if(i>=0)aliens.splice(i,1);}
+/* ---- power-up drops, same family as the original game ---- */
+const DROP_KINDS=[
+ {kind:'rapid',icon:'⚡',color:0xffd23c,label:'⚡ RAPID FIRE!'},
+ {kind:'shield',icon:'🛡️',color:0x00dcff,label:'🛡️ SHIELD UP!'},
+ {kind:'heart',icon:'❤️',color:0xff2d55,label:'❤️ +1 HEART!'},
+ {kind:'dual',icon:'🚀',color:0xff8c00,label:'🚀 DUAL SHIP!'},
+ {kind:'bomb',icon:'💣',color:0xfff3c4,label:'💣 BUTTER BOMB!'}];
+function spawnDrop(pos,forceKind){
+ const d=forceKind?DROP_KINDS.find(k=>k.kind===forceKind)
+  :DROP_KINDS[Math.floor(Math.random()*DROP_KINDS.length)];
+ const g=new THREE.Group();
+ const core=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),
+  new THREE.MeshStandardMaterial({color:d.color,emissive:d.color,emissiveIntensity:.55,roughness:.3}));
+ g.add(core);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,24),
+  new THREE.MeshBasicMaterial({color:0xffffff}));g.add(ring);
+ const c=document.createElement('canvas');c.width=c.height=256;
+ const x=c.getContext('2d');x.font='170px system-ui';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(d.icon,128,140);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ spr.scale.setScalar(.62);spr.position.z=.05;g.add(spr);
+ const hit=new THREE.Mesh(new THREE.SphereGeometry(.46,8,8),new THREE.MeshBasicMaterial({visible:false}));
+ g.add(hit);g.position.copy(pos);
+ const drop={...d,group:g,hit,ring,life:9};hit.userData.drop=drop;
+ scene.add(g);drops.push(drop);return drop;}
+function removeDrop(d){scene.remove(d.group);disposeObj(d.group);
+ const i=drops.indexOf(d);if(i>=0)drops.splice(i,1);}
+function collectDrop(d){burst(d.group.position.clone(),d.color,24);beep(1046,.18,'triangle');
+ if(d.kind==='rapid')rapidT=12;
+ else if(d.kind==='shield')shield=1;
+ else if(d.kind==='heart')lives=Math.min(5,lives+1);
+ else if(d.kind==='dual'){if(shooters<2)shooters=2;else score+=500;}
+ else if(d.kind==='bomb'){aliens.slice().forEach(a=>{
+   if(a.type==='boss'||a.type==='mega')damageAlien(a,6,true);
+   else{score+=50;burst(a.group.position.clone(),0xffd23c,14);removeAlien(a);}});}
+ drawHud(d.label);removeDrop(d);}
+function addScore(n){score+=n;
+ if(score>=nextExtra){nextExtra+=10000;lives=Math.min(5,lives+1);
+  drawHud('❤️ EXTRA HEART — '+score+'!');beep(1318,.25,'triangle');}}
+function damageAlien(a,dmg,noDrop){a.hp-=dmg;a.flash=1;
+ if(a.hp>0)return;
+ a.dead=true;addScore(a.pts);burst(a.group.position.clone(),0xffd23c,26);
+ beep(1180,.12,'triangle');
+ const big=a.type==='boss'||a.type==='mega';
+ if(big){drawHud('👑 '+(a.type==='mega'?'MEGA BOSS':'BOSS MOTH')+' DOWN! +'+a.pts);
+  spawnDrop(a.group.position.clone());}
+ else if(!noDrop&&Math.random()<.17)spawnDrop(a.group.position.clone());
+ removeAlien(a);drawHud(msg||'');}
+function hitPlayer(why){if(invuln>0||state!=='playing')return;
+ if(shield){shield=0;invuln=1.2;burst(facePoint(),0x00dcff,30);
+  drawHud('🛡️ Shield absorbed it!');beep(880,.2,'triangle');return;}
+ lives--;invuln=1.8;hurtFlash=1;burst(facePoint(),0xff5252,30);beep(140,.35,'sawtooth');
+ drawHud(why+'  '+'❤️'.repeat(Math.max(0,lives)));
+ if(lives<=0)gameOver();}
+
+/* ---- abductor: tractor beam capture = DISORIENTED + a shooter stolen.
+        Shoot it down while it carries your ship to RESCUE (triple/quad). ---- */
+let abductor=null;
+function spawnAbductor(){
+ const{group,hit,mat}=alienMesh('abductor');
+ group.position.set(playerX+(Math.random()<.5?-2.4:2.4),3.4,-15);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.32,1.15,1,20,1,true),
+  new THREE.MeshBasicMaterial({color:0x00dcff,transparent:true,opacity:0,
+   side:THREE.DoubleSide,depthWrite:false}));
+ scene.add(beam);
+ const mini=new THREE.Group();
+ const hull=new THREE.Mesh(new THREE.ConeGeometry(.16,.5,12),
+  new THREE.MeshStandardMaterial({color:0xffd23c,emissive:0x443300}));
+ mini.add(hull);mini.position.y=-.75;mini.visible=false;group.add(mini);
+ abductor={group,hit,mat,beam,mini,hp:9,phase:'approach',t:0,carrying:false,flash:0};
+ hit.userData.abductor=abductor;scene.add(group);
+ drawHud('🛸 ABDUCTOR! Shoot it before the beam locks!');beep(392,.3,'sawtooth');}
+function removeAbductor(){if(!abductor)return;scene.remove(abductor.group);scene.remove(abductor.beam);
+ disposeObj(abductor.group);disposeObj(abductor.beam);abductor=null;
+ abductorT=17+Math.random()*9;}
+function updateAbductor(dt){if(!abductor){if(state==='playing'&&wave>=2){abductorT-=dt;
+   if(abductorT<=0)spawnAbductor();}return;}
+ const a=abductor;a.t+=dt;a.flash=Math.max(0,a.flash-dt*6);
+ a.mat.emissive.setRGB(a.flash*.7,a.flash*.15,a.flash*.1);
+ const hover=new THREE.Vector3(playerX*.7,3.05,-7.5);
+ if(a.phase==='approach'){a.group.position.lerp(hover,Math.min(1,dt*1.4));
+  a.group.rotation.z=Math.sin(elapsed*2.2)*.16;
+  if(a.group.position.distanceTo(hover)<.35){a.phase='beam';a.t=0;
+   drawHud('🛸 TRACTOR BEAM CHARGING — shoot the abductor!');}}
+ else if(a.phase==='beam'){a.group.position.x+=(playerX-a.group.position.x)*dt*.8;
+  a.beam.material.opacity=.16+.14*Math.sin(elapsed*16);
+  if(a.t>3.4){/* CAUGHT */
+   disorientT=4;hurtFlash=.7;
+   if(shooters>1){shooters--;a.carrying=true;a.mini.visible=true;}
+   a.phase='carry';a.t=0;
+   drawHud('🌀 CAUGHT! DISORIENTED — controls scrambled! Shoot it to rescue your ship!');
+   beep(180,.6,'sawtooth');setTimeout(()=>beep(120,.6,'sawtooth'),220);}}
+ else if(a.phase==='carry'){a.beam.material.opacity=Math.max(0,a.beam.material.opacity-dt*.4);
+  a.group.position.lerp(new THREE.Vector3(playerX*.5,3.5,-10.5),Math.min(1,dt*.55));
+  a.group.rotation.z=Math.sin(elapsed*1.8)*.2;a.mini.rotation.y+=dt*3;
+  if(a.t>13){drawHud('🛸 It escaped with your ship…');removeAbductor();return;}}
+ /* beam from abductor down to the cockpit */
+ const from=a.group.position.clone();from.y-=.5;
+ const to=facePoint();to.y-=.2;
+ const mid=from.clone().add(to).multiplyScalar(.5);
+ a.beam.position.copy(mid);a.beam.scale.set(1,from.distanceTo(to),1);
+ a.beam.lookAt(to);a.beam.rotateX(Math.PI/2);}
+function damageAbductor(dmg){if(!abductor)return;abductor.hp-=dmg;abductor.flash=1;
+ if(abductor.hp>0)return;
+ const pos=abductor.group.position.clone(),carrying=abductor.carrying;
+ burst(pos,0x00dcff,40);beep(784,.3,'triangle');
+ if(carrying){shooters=Math.min(4,shooters+1);addScore(1000);
+  drawHud('🚀 RESCUED! Now flying '+'🚀'.repeat(shooters)+' ('+shooters+' shooters) +1000');}
+ else{addScore(800);drawHud('🛸 Abductor down! +800');
+  if(Math.random()<.6)spawnDrop(pos);}
+ removeAbductor();}
+
+/* ---- waves: bonus Challenging Stage every 4th, Boss Moth every 5th,
+        Mega Boss every 10th — same rhythm as the original ---- */
+function startWave(){waveBonus=false;wavePause=0;
+ if(wave%10===0){toSpawn=4;spawnAlien('mega');drawHud('👑 MEGA BOSS — wave '+wave+'!');}
+ else if(wave%5===0){toSpawn=5;spawnAlien('boss');drawHud('👑 BOSS MOTH — wave '+wave+'!');}
+ else if(wave%4===0){toSpawn=10+wave;drawHud('🌟 CHALLENGING STAGE — bonus aliens, no damage!');}
+ else{toSpawn=7+wave*2;drawHud('🌊 Wave '+wave+' — they are coming at your face!');}
+ spawnT=.4;}
+function pauseGame(){if(state!=='playing')return;state='paused';
  drawHud('⏸ Paused');drawBtn('▶ RESUME');btn.mesh.visible=true;
  statusEl.textContent='Paused — tap RESUME to keep blasting.'}
-function resumeGame(){if(state!=='paused')return;state='playing';btn.mesh.visible=false;drawHud()}
+function resumeGame(){if(state!=='paused')return;state='playing';btn.mesh.visible=false;drawHud('');}
 window.__vrPaused=()=>state==='paused';
 window.__vrPauseToggle=()=>{state==='paused'?resumeGame():pauseGame();};
-function startGame(){bullets.forEach(b=>scene.remove(b));bullets.length=0;
- enemyShots.forEach(b=>{scene.remove(b);disposeObj(b);});enemyShots.length=0;
- score=0;lives=3;wave=1;invuln=0;shipX=0;shipTargetX=0;state='playing';
- btn.mesh.visible=false;spawnWave();statusEl.textContent='Wave 1 — blast them all!';beep(660,.12,'triangle')}
-function gameOver(){state='over';if(score>best){best=score;localStorage.setItem('kernalblaster-vr-best',best)}
- drawHud('💥 Game over! ⭐ '+score);drawBtn('🔁 PLAY AGAIN');btn.mesh.visible=true;
- statusEl.textContent='Game over — score '+score+', wave '+wave+'. Best '+best+'. Tap PLAY AGAIN to restart.';beep(220,.45,'sawtooth')}
-// ---- aiming / firing: controller rays steer, trigger fires; mouse/touch/keys fallback ----
-const raycaster=new THREE.Raycaster(),temp=new THREE.Matrix4(),controllers=[];
-let firing=false,hoverBtn=false,keys={};
-const _fireSrc=new Set();
+function startGame(){aliens.slice().forEach(removeAlien);drops.slice().forEach(removeDrop);
+ orbs.forEach(o=>{scene.remove(o.mesh);disposeObj(o.mesh)});orbs.length=0;
+ if(abductor)removeAbductor();
+ score=0;lives=3;wave=1;shooters=1;shield=0;rapidT=0;invuln=0;disorientT=0;
+ playerX=0;playerY=0;slideTarget=0;nextExtra=10000;abductorT=15;state='playing';
+ btn.mesh.visible=false;startWave();
+ statusEl.textContent='Wave 1 — shoot them before they hit your face! Slide with the thumbstick.';
+ beep(660,.12,'triangle')}
+function gameOver(){state='over';disorientT=0;
+ if(score>best){best=score;localStorage.setItem('kernalblaster-vr-best',best)}
+ drawHud('💥 Game over! ⭐ '+score+' · wave '+wave);
+ drawBtn('🔁 PLAY AGAIN');btn.mesh.visible=true;
+ statusEl.textContent='Game over — score '+score+', wave '+wave+'. Best '+best+'.';
+ beep(220,.45,'sawtooth')}
+drawHud('👽 Aliens are coming at your face — shoot them first!');
+drawBtn('▶ START');
+
+/* ---- shooting: each shooter is a parallel butter ray; rapid = 2 per ship ---- */
+const raycaster=new THREE.Raycaster();raycaster.far=45;
+const temp=new THREE.Matrix4(),controllers=[];
+let hoverBtn=false,keys={};
+function shootRay(origin,dir){
+ raycaster.set(origin,dir);
+ const targets=[...aliens.map(a=>a.hit),...drops.map(d=>d.hit)];
+ if(abductor)targets.push(abductor.hit);
+ const hit=raycaster.intersectObjects(targets,false)[0];
+ const end=hit?hit.point.clone():origin.clone().addScaledVector(dir,34);
+ tracer(origin.clone().addScaledVector(dir,.4),end,rapidT>0?0xffe066:0xffd23c);
+ if(!hit)return;
+ if(hit.object.userData.alien){burst(end,0xfff3c4,8);damageAlien(hit.object.userData.alien,1);}
+ else if(hit.object.userData.drop)collectDrop(hit.object.userData.drop);
+ else if(hit.object.userData.abductor){burst(end,0x00dcff,8);damageAbductor(1);}}
+function fire(origin,dir){
+ if(state!=='playing')return;
+ const right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0)).normalize();
+ const up=new THREE.Vector3().crossVectors(right,dir).normalize();
+ const offs=shooters===1?[0]:shooters===2?[-.2,.2]:shooters===3?[-.36,0,.36]:[-.48,-.16,.16,.48];
+ offs.forEach(o=>{
+  shootRay(origin.clone().addScaledVector(right,o),dir);
+  if(rapidT>0)shootRay(origin.clone().addScaledVector(right,o).addScaledVector(up,.13),dir);});
+ beep(920,.06);}
+const _fireSrc=new Set();let firing=false;
 function setFiring(src,on){on?_fireSrc.add(src):_fireSrc.delete(src);firing=_fireSrc.size>0;}
-function rayPlaneX(origin,dir){if(Math.abs(dir.z)<1e-4)return null;const t=(PZ-origin.z)/dir.z;
- if(t<0)return null;return origin.x+dir.x*t}
 [0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
- const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-7)]),new THREE.LineBasicMaterial({color:0x00dcff}));
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(
+  [new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-6)]),
+  new THREE.LineBasicMaterial({color:0x00dcff,transparent:true,opacity:.6}));
  ctl.add(line);
- const tip=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0x00dcff}));ctl.add(tip);
+ const tip=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),
+  new THREE.MeshBasicMaterial({color:0x00dcff}));ctl.add(tip);
  ctl.addEventListener('selectstart',()=>{temp.identity().extractRotation(ctl.matrixWorld);
   const o=new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld);
-  const d=new THREE.Vector3(0,0,-1).applyMatrix4(temp);
+  const d=new THREE.Vector3(0,0,-1).applyMatrix4(temp).normalize();
   if(window.__vrMenuHit&&window.__vrMenuHit(o,d))return;
-  setFiring(ctl,true);
-  if(state!=='playing'){raycaster.ray.origin.copy(o);raycaster.ray.direction.copy(d);
+  if(state!=='playing'){raycaster.set(o,d);
    if(raycaster.intersectObject(btn.mesh,false)[0])
-     state==='paused'?resumeGame():startGame()}});
+    state==='paused'?resumeGame():startGame();return;}
+  ctl.userData.dir=d;ctl.userData.origin=o;setFiring(ctl,true);});
  ctl.addEventListener('selectend',()=>setFiring(ctl,false));
- rig.add(ctl);controllers.push(ctl)});
-let yaw=0,pitch=0,drag=null,moved=0,pointerDown=false;
-function pointerAim(e){const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ rig.add(ctl);controllers.push(ctl);});
+let drag=null,moved=0,mouseAim=null;
+function pointerRay(e){const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
  raycaster.setFromCamera(m,camera);
- const x=rayPlaneX(raycaster.ray.origin,raycaster.ray.direction);
- if(x!==null)shipTargetX=Math.max(-2.05,Math.min(2.05,x));
- hoverBtn=!!raycaster.intersectObject(btn.mesh,false)[0];btn.mesh.scale.setScalar(hoverBtn?1.08:1)}
-renderer.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0;pointerDown=true;pointerAim(e);
- if(state==='playing')setFiring('pointer',true)});
-addEventListener('pointermove',e=>{pointerAim(e);
- if(drag&&e.pointerType==='mouse'&&e.buttons===0){/* hover steer only */}
- if(drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);drag=[e.clientX,e.clientY]}});
-addEventListener('pointerup',e=>{const wasDrag=moved>9;drag=null;pointerDown=false;
- setFiring('pointer',false);
- if(e.target!==renderer.domElement||renderer.xr.isPresenting)return;
- pointerAim(e);if(state!=='playing'&&hoverBtn&&!wasDrag)state==='paused'?resumeGame():startGame()});
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){setFiring('key',true);e.preventDefault()}});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key===' ')setFiring('key',false)});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-playBtn.onclick=()=>{startGame();statusEl.textContent='Playing in preview — move mouse to steer, hold click or Space to fire.'};
+ return{origin:raycaster.ray.origin.clone(),dir:raycaster.ray.direction.clone()};}
+renderer.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0;
+ mouseAim=pointerRay(e);if(state==='playing')setFiring('pointer',true);});
+addEventListener('pointermove',e=>{mouseAim=pointerRay(e);
+ if(drag){moved+=Math.abs(e.clientX-drag[0])+Math.abs(e.clientY-drag[1]);drag=[e.clientX,e.clientY];}
+ if(state!=='playing'){raycaster.set(mouseAim.origin,mouseAim.dir);
+  hoverBtn=!!raycaster.intersectObject(btn.mesh,false)[0];
+  btn.mesh.scale.setScalar(hoverBtn?1.08:1);}});
+addEventListener('pointerup',e=>{const wasDrag=moved>9;drag=null;setFiring('pointer',false);
+ if(e.target!==renderer.domElement||renderer.xr.isPresenting||wasDrag)return;
+ if(state!=='playing'){const r=pointerRay(e);raycaster.set(r.origin,r.dir);
+  if(raycaster.intersectObject(btn.mesh,false)[0])
+   state==='paused'?resumeGame():startGame();}});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+ if(e.key===' '){setFiring('key',true);e.preventDefault();}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;
+ if(e.key===' ')setFiring('key',false);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+playBtn.onclick=()=>{startGame();
+ statusEl.textContent='Preview: A/D or ◀ ▶ slide, mouse aims, hold click/Space to fire.';};
 if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
  if(ok){enter.disabled=false;enter.textContent='🥽 Enter VR';
-  statusEl.textContent='VR ready. Enter, point at START, pull the trigger — aim to steer, hold trigger to fire!'}
+  statusEl.textContent='VR ready. Enter, point at START, pull the trigger — then shoot them before they hit your face!';}
  else{enter.textContent='Preview mode — no VR headset here';
-  statusEl.textContent='No immersive VR on this device. Play the preview here, or open this page on Quest and tap Enter VR.'}
-}).catch(()=>{enter.textContent='Preview mode'})}else{enter.textContent='Preview mode — open on Quest for VR'}
-enter.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
+  statusEl.textContent='No immersive VR on this device. Play the preview here, or open this page on Quest and tap Enter VR.';}
+}).catch(()=>{enter.textContent='Preview mode';});}
+else enter.textContent='Preview mode — open on Quest for VR';
+enter.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',
+  {optionalFeatures:['local-floor','bounded-floor']});
  await renderer.xr.setSession(s);document.getElementById('ui').style.display='none';
- s.addEventListener('end',()=>{document.getElementById('ui').style.display='flex';pauseGame();camera.position.y=1.6;rig.position.x=0;rig.rotation.z=0;})}
- catch(e){statusEl.textContent='Could not start VR: '+e.message}};
+ s.addEventListener('end',()=>{document.getElementById('ui').style.display='flex';
+  pauseGame();camera.position.y=1.6;rig.rotation.set(0,0,0);});}
+ catch(e){statusEl.textContent='Could not start VR: '+e.message;}};
+
+/* ---- slide the whole cockpit with either thumbstick (dodge + line up) ---- */
+function pollSlide(dt){let sx=0,sy=0;
+ const s=renderer.xr.getSession&&renderer.xr.getSession();
+ if(s)for(const src of s.inputSources){if(!src.gamepad)continue;
+  const ax=src.gamepad.axes.length>=4?src.gamepad.axes[2]:src.gamepad.axes[0]||0;
+  const ay=src.gamepad.axes.length>=4?src.gamepad.axes[3]:src.gamepad.axes[1]||0;
+  if(Math.abs(ax)>.16)sx=ax;if(Math.abs(ay)>.16)sy=ay;}
+ if(keys['arrowleft']||keys['a'])sx=-1;
+ if(keys['arrowright']||keys['d'])sx=1;
+ if(keys['arrowup']||keys['w'])sy=-1;
+ if(keys['arrowdown']||keys['s'])sy=1;
+ const inv=disorientT>0?-1:1; /* caught by the abductor = scrambled controls */
+ if(sx||sy){playerX=Math.max(-2.2,Math.min(2.2,playerX+sx*inv*3.4*dt));
+  playerY=Math.max(-.38,Math.min(.38,playerY-sy*inv*1.5*dt));slideTarget=playerX;}
+ else if(Math.abs(slideTarget-playerX)>.01)
+  playerX+=Math.sign(slideTarget-playerX)*Math.min(Math.abs(slideTarget-playerX),3.4*dt);
+ rig.position.x=playerX;rig.position.y=playerY;
+ shieldBubble.position.set(playerX,1.6+playerY,0);shieldBubble.visible=!!shield;}
+function shootOrb(a){const m=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),
+  new THREE.MeshBasicMaterial({color:0xff1744}));
+ m.position.copy(a.group.position);
+ const vel=facePoint().sub(m.position).normalize().multiplyScalar(6.2);
+ scene.add(m);orbs.push({mesh:m,vel});beep(320,.09);}
 const clock=new THREE.Clock();
-renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
- // camera: fixed/comfortable; slight preview look toward ship side, no forced motion in VR
- if(!renderer.xr.isPresenting){camera.rotation.order='YXZ';camera.rotation.y=shipX*-.045;camera.rotation.x=.04}
- else{let bFound=false;controllers.forEach(ctl=>{temp.identity().extractRotation(ctl.matrixWorld);
-   raycaster.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
-   raycaster.ray.direction.set(0,0,-1).applyMatrix4(temp);
-   const x=rayPlaneX(raycaster.ray.origin,raycaster.ray.direction);
-   if(x!==null&&state==='playing')shipTargetX=Math.max(-2.05,Math.min(2.05,x));
-   if(raycaster.intersectObject(btn.mesh,false)[0])bFound=true});
-  hoverBtn=bFound;btn.mesh.scale.setScalar(hoverBtn?1.08:1)}
- if(keys['arrowleft']||keys['a'])shipTargetX=Math.max(-2.05,shipTargetX-3.2*dt);
- if(keys['arrowright']||keys['d'])shipTargetX=Math.min(2.05,shipTargetX+3.2*dt);
- shipX+=(shipTargetX-shipX)*Math.min(1,dt*10);
- ship.position.x=shipX;ship.position.y=.72+Math.sin(t*3)*.03;ship.rotation.z=(shipTargetX-shipX)*-.35;
- const flame=ship.getObjectByName('flame');if(flame)flame.scale.set(1,.8+Math.random()*.5,1);
- invuln=Math.max(0,invuln-dt);ship.visible=invuln<=0||Math.floor(t*10)%2===0;
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+ if(msgT>0){msgT-=dt;if(msgT<=0){msg='';drawHud();}}
+ hurtFlash=Math.max(0,hurtFlash-dt*2);
+ hurtPlane.material.opacity=hurtFlash*(disorientT>0?.22:.3);
+ hurtPlane.material.color.setHex(disorientT>0?0x7a3cff:0xff1020);
+ if(!renderer.xr.isPresenting){camera.rotation.order='YXZ';
+  camera.rotation.y=yaw;camera.rotation.x=pitch;}
  if(state==='playing'){
-  fireT-=dt;if(firing&&fireT<=0){fire();fireT=.21}
-  // formation sway + slow descent pressure (resets each wave)
-  const sway=Math.sin(t*(.55+wave*.07))*.42,formY=-Math.min(.55,Math.max(0,(t%90))*0); // gentle, no runaway descent
-  diveT-=dt;shotT-=dt;
-  const inForm=aliens.filter(a=>a.userData.mode==='form');
-  if(diveT<=0&&inForm.length){const a=inForm[Math.floor(Math.random()*inForm.length)];
-   a.userData.mode='dive';a.userData.diveT=0;a.userData.from.copy(a.position);
-   a.userData.targetX=shipX;diveT=Math.max(.85,2.5-wave*.22)*(0.7+Math.random()*.7)}
-  if(shotT<=0&&aliens.length){const a=aliens[Math.floor(Math.random()*aliens.length)];
-   const s=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),new THREE.MeshBasicMaterial({color:0xff1744}));
-   s.position.copy(a.position);s.position.y-=.3;
-   s.userData.vx=Math.max(-.7,Math.min(.7,(shipX-a.position.x)*.35));
-   s.userData.vy=-(1.55+wave*.14);scene.add(s);enemyShots.push(s);beep(320,.09);
-   shotT=Math.max(.75,2.0-wave*.16)*(0.7+Math.random()*.7)}
-  aliens.slice().forEach(a=>{const u=a.userData;
-   if(u.mode==='form'){a.position.x=u.homeX+sway;a.position.y=u.homeY+Math.sin(t*2+u.phase)*.045+formY;a.rotation.z=Math.sin(t*2+u.phase)*.12}
-   else{u.diveT+=dt*(0.62+wave*.05);const k=u.diveT;
-    if(k>=1){u.mode='form'} // swoops past and rejoins formation
-    else{a.position.x=u.from.x+(u.targetX-u.from.x)*k+Math.sin(k*Math.PI*2)*.55*(1-k);
-     a.position.y=u.from.y+(0.55-u.from.y)*(k*k);a.rotation.z=Math.sin(k*Math.PI*2)*.7;
-     if(Math.abs(a.position.x-shipX)<.42&&Math.abs(a.position.y-ship.position.y)<.45){
-      burst(a.position.clone(),0xfff3c4,22);removeAlien(a);
-      hitShip('💥 Alien crashed into you! −1 heart')}}}});
-  // bullets vs aliens
-  bullets.slice().forEach(b=>{b.position.y+=5.6*dt;let dead=b.position.y>3.95;
-   if(!dead)for(const a of aliens.slice()){if(Math.abs(b.position.x-a.position.x)<.34&&Math.abs(b.position.y-a.position.y)<.36){
-     const pts=a.userData.pts*(a.userData.mode==='dive'?2:1);score+=pts;
-     burst(a.position.clone(),0xffd23c,20);beep(1180,.1,'triangle');
-     removeAlien(a);dead=true;drawHud();break}}
-   if(dead){scene.remove(b);bullets.splice(bullets.indexOf(b),1)}});
-  enemyShots.slice().forEach(s=>{s.position.x+=s.userData.vx*dt;s.position.y+=s.userData.vy*dt;
-   if(Math.abs(s.position.x-shipX)<.34&&Math.abs(s.position.y-ship.position.y)<.42){
-    scene.remove(s);disposeObj(s);enemyShots.splice(enemyShots.indexOf(s),1);hitShip('🔴 Shot hit! −1 heart')}
-   else if(s.position.y<.15){scene.remove(s);disposeObj(s);enemyShots.splice(enemyShots.indexOf(s),1)}});
-  if(state==='playing'&&aliens.length===0){wavePause+=dt;
-   if(!waveBonus){waveBonus=true;score+=100*wave;drawHud('🌊 Wave clear! +'+(100*wave));beep(1046,.18,'triangle');}
-   if(wavePause>1.4){wave++;spawnWave();statusEl.textContent='Wave '+wave+' — faster dives, faster shots!';beep(880,.16,'triangle')}}}
- particles.slice().forEach(p=>{p.userData.life-=dt;p.position.addScaledVector(p.userData.v,dt);
+  invuln=Math.max(0,invuln-dt);rapidT=Math.max(0,rapidT-dt);
+  disorientT=Math.max(0,disorientT-dt);
+  const reduce=localStorage.getItem('blaster-vr-reduce-motion')==='1';
+  rig.rotation.z=disorientT>0?Math.sin(elapsed*6.5)*(reduce?.07:.26)*Math.min(1,disorientT):0;
+  rig.rotation.x=disorientT>0?Math.cos(elapsed*5.2)*(reduce?.03:.1)*Math.min(1,disorientT):0;
+  pollSlide(dt);
+  /* held trigger / click / space = continuous fire along the aim ray */
+  fireT-=dt;
+  if(firing&&fireT<=0){fireT=rapidT>0?.11:.2;
+   let fired=false;
+   controllers.forEach(ctl=>{if(_fireSrc.has(ctl)){
+    temp.identity().extractRotation(ctl.matrixWorld);
+    fire(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
+     new THREE.Vector3(0,0,-1).applyMatrix4(temp).normalize());fired=true;}});
+   if(!fired){if(mouseAim&&_fireSrc.has('pointer'))fire(mouseAim.origin,mouseAim.dir);
+    else{const d=new THREE.Vector3();camera.getWorldDirection(d);
+     const o=new THREE.Vector3();camera.getWorldPosition(o);fire(o,d);}}}
+  if(toSpawn>0){spawnT-=dt;
+   if(spawnT<=0){spawnT=Math.max(.45,1.5-wave*.09)*(0.7+Math.random()*.6);toSpawn--;
+    const r=Math.random();
+    spawnAlien(wave>=3&&r<.16?'brute':wave>=2&&r<.48?'moth':'imp');}}
+  const face=facePoint();
+  aliens.slice().forEach(a=>{a.flash=Math.max(0,a.flash-dt*6);
+   a.mat.emissive.setRGB(a.flash*.75,a.flash*.14,a.flash*.09);
+   a.group.position.addScaledVector(a.vel,dt);
+   a.group.position.x+=Math.sin(elapsed*3+a.phase)*.35*dt;
+   a.group.rotation.z=Math.sin(elapsed*2.4+a.phase)*.22;
+   a.group.lookAt(face);
+   if((a.type==='boss'||a.type==='mega'||(wave>=4&&a.type==='moth'))&&
+      a.group.position.z>-13){a.shotT-=dt;
+    if(a.shotT<=0){a.shotT=a.type==='imp'?3:2.1+Math.random();shootOrb(a);}}
+   const d=a.group.position.distanceTo(face);
+   if(d<.85){burst(a.group.position.clone(),0xfff3c4,24);
+    const bonus=a.bonus;removeAlien(a);
+    if(!bonus)hitPlayer('💥 It hit your face! −1 heart');
+    else drawHud('🌟 Bonus alien slipped past!');}
+   else if(a.group.position.z>1.6){removeAlien(a);drawHud('💨 Dodged it!');}});
+  orbs.slice().forEach(o=>{o.mesh.position.addScaledVector(o.vel,dt);
+   if(o.mesh.position.distanceTo(face)<.72){scene.remove(o.mesh);disposeObj(o.mesh);
+    orbs.splice(orbs.indexOf(o),1);hitPlayer('🔴 Shot hit your cockpit! −1 heart');}
+   else if(o.mesh.position.z>1.6){scene.remove(o.mesh);disposeObj(o.mesh);
+    orbs.splice(orbs.indexOf(o),1);}});
+  drops.slice().forEach(d=>{d.life-=dt;d.ring.rotation.y+=dt*3;d.ring.rotation.x+=dt*1.7;
+   d.group.position.lerp(new THREE.Vector3(playerX,1.35+playerY,-.6),Math.min(1,dt*.55));
+   if(d.group.position.distanceTo(face)<.95)collectDrop(d);
+   else if(d.life<=0)removeDrop(d);});
+  updateAbductor(dt);
+  if(state==='playing'&&toSpawn===0&&aliens.length===0){
+   wavePause+=dt;
+   if(!waveBonus){waveBonus=true;addScore(100*wave);
+    drawHud('🌊 Wave '+wave+' clear! +'+(100*wave));beep(1046,.18,'triangle');}
+   if(wavePause>1.7){wave++;startWave();}}}
+ particles.slice().forEach(p=>{p.userData.life-=dt;
+  p.position.addScaledVector(p.userData.v,dt);
   p.scale.setScalar(Math.max(.01,p.userData.life/.6));
-  if(p.userData.life<=0){scene.remove(p);particles.splice(particles.indexOf(p),1)}});
- glow.intensity=26+Math.sin(t*2.4)*6;renderer.render(scene,camera)});
+  if(p.userData.life<=0){scene.remove(p);particles.splice(particles.indexOf(p),1);}});
+ tracers.slice().forEach(t=>{t.life-=dt;t.line.material.opacity=Math.max(0,t.life/.09)*.95;
+  if(t.life<=0){scene.remove(t.line);disposeObj(t.line);tracers.splice(tracers.indexOf(t),1);}});
+ glow.intensity=26+Math.sin(elapsed*2.4)*6;
+ renderer.render(scene,camera);});
 
 /* --- text fit: word-wrap + shrink so panel text never clips --- */
 function __wrapLines(x,text,maxW){const words=String(text).split(/\s+/).filter(Boolean);const lines=[];let cur='';
@@ -314,9 +525,9 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
    if(state==='paused'&&window.__vrPauseToggle)window.__vrPauseToggle();
    else if(state!=='playing')startGame();return;}
 
-  if(/\bfire\b|\bshoot\b/.test(t)){if(state==='playing')fire();return;}
+  if(/\bfire\b|\bshoot\b/.test(t)){if(state==='playing'){const o=new THREE.Vector3(),d=new THREE.Vector3();camera.getWorldPosition(o);camera.getWorldDirection(d);fire(o,d);}return;}
   if(/\bleft\b/.test(t)){shipTargetX=Math.max(-2.05,shipTargetX-.7);return;}
-  if(/\bright\b/.test(t)){shipTargetX=Math.min(2.05,shipTargetX+.7);return;}
+  if(/\bright\b/.test(t)){slideTarget=Math.min(2.2,slideTarget+.8);return;}
 
  }
  function startRec(){if(!SR||rec)return;
@@ -480,7 +691,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  function setMenu(on){menuOpen=on;menu.visible=on;localStorage.setItem(MK,on?'1':'0');
    if(on)drawMenu();}
  // tutorial / welcome panel
- const STEPS=[["\ud83d\udc4b Welcome!", "Blast the popcorn aliens and protect your ship through each wave. The status panel always tells you what to do next."], ["\ud83c\udfae Controls", "Aim either controller to slide the cockpit sideways, thumbstick also steers. Hold a trigger for dual butter blasters. Diving aliens are worth double \u2014 dodge their red shots. Cockpit and Reduce motion live in Settings."], ["\ud83c\udf7f Menu", "Squeeze the grip, or press Y / B, to open the menu. Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice commands on or off in the Voice menu \u2014 remembered on this device. Say: start, pause, resume, fire, left, or right. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done to play. Reopen this tutorial any time from Help in the menu."]];
+ const STEPS=[["👋 Welcome — you ARE the ship!", "Popcorn aliens fly straight at your face. Shoot them before they hit your cockpit. Slide sideways to dodge the ones you cannot pop in time."], ["🎮 Controls", "Either thumbstick slides your cockpit left/right (push up/down to rise/duck). Aim a controller and hold the trigger to fire butter rays. Preview: A/D slides, mouse aims, hold click or Space."], ["⚡ Power-ups + rescue", "Drops fly to you — shoot or catch them: ⚡ rapid fire, 🛡️ shield, ❤️ heart, 🚀 dual ship, 💣 butter bomb. Extra heart every 10,000. Boss Moth every 5th wave, Mega Boss every 10th, bonus Challenging Stage every 4th."], ["🛸 Abductor warning", "From wave 2 an abductor charges its tractor beam. Shoot it down first — if it catches you, you are DISORIENTED: view rolls and controls scramble, and it steals a shooter. Shoot it while it carries your ship to rescue it and fly triple, then quad."], ["🍿 Menu + voice", "Squeeze or Y / B opens the menu: pause, cockpit, reduce motion, narrator and voice (say start, pause, resume, fire, left, right), tutorial, recenter and exit."]];
  const tc=document.createElement('canvas');tc.width=1100;tc.height=760;
  const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;
  const tut=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.17),
@@ -610,20 +821,6 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
   ['🛋 Reduce motion on/off',()=>window.__blasterCockpit('motion')]].forEach(([t,fn])=>{
    const b=document.createElement('button');b.className='alt';b.textContent=t;
    b.onclick=fn;if(ui)ui.appendChild(b);});
- setInterval(()=>{
-  const inVR=renderer.xr.isPresenting;
-  cockpit.visible=cockpitOn&&inVR;
-  ship.visible=(cockpitOn&&inVR)?false:(invuln<=0||Math.floor(performance.now()/100)%2===0);
-  /* thumbstick sideways + lean */
-  const s=renderer.xr.getSession&&renderer.xr.getSession();
-  if(s&&state==='playing')for(const src of s.inputSources){
-   if(!src.gamepad)continue;
-   const ax=src.gamepad.axes.length>=4?src.gamepad.axes[2]:src.gamepad.axes[0]||0;
-   if(Math.abs(ax)>.18)shipTargetX=Math.max(-2.05,Math.min(2.05,shipTargetX+ax*.09));}
-  /* camera rides gently in the cockpit; Reduce motion = no forced slide/bank */
-  const follow=(cockpitOn&&inVR&&!reduceMotion)?.35:0;
-  rig.position.x+=(shipX*follow-rig.position.x)*.12;
-  rig.rotation.z=(reduceMotion||!cockpitOn||!inVR)?0:(shipTargetX-shipX)*-.04;
- },50);
+ setInterval(()=>{cockpit.visible=cockpitOn;},50);
 })();
 </script></body></html>
