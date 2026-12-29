@@ -1,5 +1,5 @@
-const CACHE="kernalblaster-v1.3.5";
-const ASSETS=["./","./index.html","./manifest.json","./icon.svg","./logo.svg"];
+const CACHE="kernalblaster-v1.3.6";
+const ASSETS=["./","./index.html","./manifest.json","./vr/","./vr/index.html","./icon.svg","./logo.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(u=>c.add(new Request(u,{cache:"reload"}))))).then(()=>self.skipWaiting()));
 });
@@ -13,7 +13,7 @@ self.addEventListener("fetch",e=>{
   if(url.origin!==self.location.origin)return;
   if(req.mode==="navigate"||url.pathname.endsWith(".html")||url.pathname.endsWith("/")){
     e.respondWith(fetch(req,{cache:"no-store"}).then(res=>{
-      const copy=res.clone();caches.open(CACHE).then(c=>c.put("./index.html",copy));return res;
+      const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));return res;
     }).catch(()=>caches.match("./index.html")));
     return;
   }
