@@ -15,7 +15,7 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 #ver{position:fixed;top:14px;right:14px;z-index:6;opacity:.75;font-weight:800}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Blaster</a><div id="ver">VR v1.2.0</div>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Blaster</a><div id="ver">VR v1.2.1</div>
 <div id="ui"><h1>KERNAL BLASTER <span class="gold">VR</span></h1>
 <div class="sub">🚀 You ARE the ship: popcorn aliens fly straight at your face — shoot them before they hit! Thumbstick slides your cockpit to dodge. Grab ⚡rapid 🛡️shield ❤️heart 🚀dual 💣bomb drops, rescue captured ships for triple/quad, and watch for the abductor — caught = disoriented!</div>
 <div class="row"><button id="enter" disabled>Checking VR…</button><button id="play">▶ Play preview</button></div>
@@ -48,9 +48,58 @@ function textPanel(w,h){const c=document.createElement('canvas');c.width=1024;c.
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
  return{mesh,c,x:c.getContext('2d'),tex}}
-const sign=textPanel(5.4,.95);sign.mesh.position.set(0,4.6,-9);scene.add(sign.mesh);
-(function(){const x=sign.x;x.textAlign='center';x.shadowColor='#ff5252';x.shadowBlur=34;x.fillStyle='#fff';
- __fitLine(x,'🚀 KERNAL BLASTER VR',970,'900',118);x.fillText('🚀 KERNAL BLASTER VR',512,128);sign.tex.needsUpdate=true})();
+/* Prominent thumbnail banner: drawn canvas (thumbnail art + exact title + PopMash), in-world only. */
+(function(){const c=document.createElement('canvas');c.width=1536;c.height=512;const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,1536,512);g.addColorStop(0,'#160a3a');g.addColorStop(.55,'#3d0a4e');g.addColorStop(1,'#082a5e');
+x.beginPath();if(x.roundRect)x.roundRect(10,10,1516,492,54);else x.rect(10,10,1516,492);
+x.fillStyle=g;x.fill();x.lineWidth=14;x.strokeStyle='#ffd23c';x.stroke();
+x.beginPath();if(x.roundRect)x.roundRect(34,34,1468,444,40);else x.rect(34,34,1468,444);
+x.lineWidth=5;x.strokeStyle='#ff5252';x.stroke();
+x.save();x.beginPath();if(x.roundRect)x.roundRect(54,54,430,404,34);else x.rect(54,54,430,404);x.clip();
+const tg=x.createLinearGradient(0,54,0,458);tg.addColorStop(0,'#0b1e5e');tg.addColorStop(1,'#5e0a3a');
+x.fillStyle=tg;x.fillRect(54,54,430,404);
+
+/* thumbnail: popcorn alien formation, butter ship, laser fire, stars */
+for(let i=0;i<46;i++){x.fillStyle=i%3?'#ffffff':'#00dcff';
+ x.beginPath();x.arc(70+((i*97)%400),70+((i*61)%370),i%4?3:5,0,7);x.fill();}
+function alien(cx,cy,s,band){x.strokeStyle=band;x.lineWidth=8*s;
+ x.beginPath();x.moveTo(cx-24*s,cy-44*s);x.lineTo(cx-42*s,cy-82*s);
+ x.moveTo(cx+24*s,cy-44*s);x.lineTo(cx+42*s,cy-82*s);x.stroke();
+ x.fillStyle=band;x.beginPath();x.arc(cx-44*s,cy-86*s,11*s,0,7);x.arc(cx+44*s,cy-86*s,11*s,0,7);x.fill();
+ [[-34,0,36],[34,0,36],[0,-30,42],[-18,30,34],[20,30,34]].forEach(p=>{
+  x.fillStyle='#fff3c4';x.beginPath();x.arc(cx+p[0]*s,cy+p[1]*s,p[2]*s,0,7);x.fill();});
+ x.fillStyle=band;x.fillRect(cx-58*s,cy-16*s,116*s,20*s);
+ x.fillStyle='#14142e';x.beginPath();x.arc(cx-24*s,cy-34*s,9*s,0,7);x.arc(cx+24*s,cy-34*s,9*s,0,7);x.fill();
+ x.strokeStyle='#14142e';x.lineWidth=6*s;x.beginPath();x.arc(cx,cy+26*s,20*s,.15*Math.PI,.85*Math.PI);x.stroke();}
+alien(150,160,.82,'#ff2d96');alien(300,132,.95,'#b388ff');alien(420,190,.72,'#69f0ae');
+x.strokeStyle='#ffd23c';x.lineWidth=9;x.lineCap='round';
+x.beginPath();x.moveTo(238,352);x.lineTo(292,196);x.moveTo(300,352);x.lineTo(330,210);x.stroke();
+x.fillStyle='#ff8c1a';x.beginPath();x.moveTo(238,458);x.lineTo(269,398);x.lineTo(300,458);x.closePath();x.fill();
+x.fillStyle='#ffd23c';x.beginPath();x.moveTo(269,300);x.lineTo(326,410);x.lineTo(288,392);
+x.lineTo(250,392);x.lineTo(212,410);x.closePath();x.fill();
+x.fillStyle='#00dcff';x.beginPath();x.ellipse(269,356,20,30,0,0,7);x.fill();
+x.fillStyle='#fff3c4';x.beginPath();x.arc(269,322,24,0,7);x.fill();
+x.restore();
+x.lineWidth=6;x.strokeStyle='#ffd23c';x.beginPath();
+if(x.roundRect)x.roundRect(54,54,430,404,34);else x.rect(54,54,430,404);x.stroke();
+function fit(t,maxW,weight,size){let s=size;x.font=weight+' '+s+'px system-ui,sans-serif';
+ while(x.measureText(t).width>maxW&&s>20){s-=4;x.font=weight+' '+s+'px system-ui,sans-serif'}return s}
+x.textAlign='left';x.textBaseline='alphabetic';
+x.fillStyle='#ffd23c';fit('🍿 PopMash',940,'900',66);x.fillText('🍿 PopMash',540,128);
+x.shadowColor='#ff5252';x.shadowBlur=30;x.fillStyle='#ffffff';
+fit('Kernal Blaster',945,'900',158);x.fillText('Kernal Blaster',536,286);x.shadowBlur=0;
+x.fillStyle='#ffe9a8';fit('You ARE the ship — aliens fly at your face!',940,'800',52);x.fillText('You ARE the ship — aliens fly at your face!',540,372);
+x.fillStyle='#ff5252';x.beginPath();if(x.roundRect)x.roundRect(540,398,210,62,31);else x.rect(540,398,210,62);x.fill();
+x.fillStyle='#ffffff';x.font='900 40px system-ui,sans-serif';x.textAlign='center';x.fillText('🥽 VR',645,442);
+const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+const frame=new THREE.Mesh(new THREE.PlaneGeometry(6.9+.16,2.3+.16),
+ new THREE.MeshBasicMaterial({color:0x1a0b2e}));
+frame.position.set(0,5.05,-10.8-.03);frame.rotation.y=0;scene.add(frame);
+const banner=new THREE.Mesh(new THREE.PlaneGeometry(6.9,2.3),
+ new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+banner.position.set(0,5.05,-10.8);banner.rotation.y=0;banner.name='popmash-thumbnail-banner';
+scene.add(banner);})();
+
 /* HUD rides low in the cockpit so aliens flying at your face stay visible */
 const hud=textPanel(3.6,.78);hud.mesh.scale.setScalar(.30);
 hud.mesh.position.set(0,-.46,-1.18);hud.mesh.rotation.x=.16;hud.mesh.renderOrder=10;
